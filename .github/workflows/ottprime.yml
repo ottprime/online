@@ -1,0 +1,44 @@
+name: OTTPrime
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Component
+        type: choice
+        default: all
+        options: [all, tv, mobile, star, radio, desktop, navi, extension, windows, mac, macintel, web]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        component: ${{ fromJSON(inputs.target == 'all' && '["tv","mobile","star","radio","desktop","navi","extension","windows","mac","macintel","web"]' || format('["{0}"]', inputs.target)) }}
+    runs-on: ${{ startsWith(matrix.component, 'mac') && 'macos-latest' || matrix.component == 'windows' && 'windows-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 55
+    name: OTTPrime / ${{ matrix.component }}
+    env:
+      TARGET: ${{ matrix.component }}
+      VERSION_CODE: '1'
+      VERSION_NAME: '0.1.0'
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+      NG_CLI_ANALYTICS: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        if: contains(fromJSON('["tv","mobile","star","navi"]'), matrix.component)
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify
+        shell: bash
+        run: bash ci/check.sh "$TARGET"
