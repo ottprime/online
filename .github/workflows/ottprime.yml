@@ -42,3 +42,20 @@ jobs:
       - name: Build and verify
         shell: bash
         run: bash ci/check.sh "$TARGET"
+
+      - name: Save OTTPrime test packages
+        if: contains(fromJSON('["tv","navi","radio","extension","windows","mac","macintel"]'), matrix.component)
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTTPrime-${{ matrix.component }}-${{ github.run_number }}
+          path: |
+            clients/android-tv/app/build/outputs/apk/standard/debug/*.apk
+            navi/android/app/build/outputs/apk/debug/*.apk
+            radio/android/app/build/outputs/apk/debug/*.apk
+            ${{ runner.temp }}/ottprime.zip
+            desktop/dist/executables/*.exe
+            desktop/dist/executables/*.dmg
+            desktop/dist/executables/*.zip
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
