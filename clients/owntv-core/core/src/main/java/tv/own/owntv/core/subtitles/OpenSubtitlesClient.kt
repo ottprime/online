@@ -11,7 +11,7 @@ import org.json.JSONObject
 import java.io.IOException
 
 /**
- * OpenSubtitles REST client. All calls go through the OwnTV
+ * OpenSubtitles REST client. All calls go through the OTTPrime
  * OpenSubtitles Worker (worker/opensub/), which injects the application consumer key — the app
  * never holds an Api-Key. The Worker forwards to api.opensubtitles.com or
  * vip-api.opensubtitles.com per request via the X-OS-Host header, so the login-returned
@@ -188,7 +188,7 @@ class OpenSubtitlesClient(
         const val DEFAULT_HOST = "api.opensubtitles.com"
 
         /** OpenSubtitles requires an identifying UA; must match what the Worker sends upstream. */
-        private const val USER_AGENT = "OwnTV"
+        private const val USER_AGENT = "OTTPrime"
 
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
     }

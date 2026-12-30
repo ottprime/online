@@ -83,7 +83,7 @@ data class AlertState(
  * [tv.own.owntv.core.reminder.ReminderScheduler]: exact when the user allows it, inexact otherwise.
  *
  * Nothing is scheduled unless the host allows background alerts ([MatchAlertHost.backgroundAllowed],
- * the phone only) **and** the profile has alerts on with "when OwnTV is closed".
+ * the phone only) **and** the profile has alerts on with "when OTTPrime is closed".
  */
 class MatchAlertScheduler(
     private val context: Context,
@@ -202,15 +202,15 @@ class MatchAlertScheduler(
     }
 
     companion object {
-        internal const val TAG = "OwnTV-Sports"
+        internal const val TAG = "OTTPrime-Sports"
         const val CHECK_EVERY_MS = 60_000L
         private const val FILE = "alerts.json"
-        private const val ALERT_SCHEME = "owntv://match-alert/"
+        private const val ALERT_SCHEME = "ottprime://match-alert/"
         private const val REMINDER_SCHEME = MatchAlertReceiver.REMINDER_PREFIX
 
         /**
          * Watch every alert-worthy upcoming or live match. Off — the host forbids background work (the
-         * TV), alerts are off, or "when OwnTV is closed" is off — means watch nothing and cancel all.
+         * TV), alerts are off, or "when OTTPrime is closed" is off — means watch nothing and cancel all.
          * A match already being checked (it has a last state) keeps its own minute-by-minute chain and
          * its entry until it finishes; what is new, or has not kicked off yet (a kick-off can move), is armed.
          */
@@ -311,7 +311,7 @@ class MatchAlertReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_MATCH_DUE = "tv.own.owntv.core.action.MATCH_DUE"
-        internal const val REMINDER_PREFIX = "owntv://match-reminder/"
+        internal const val REMINDER_PREFIX = "ottprime://match-reminder/"
     }
 }
 

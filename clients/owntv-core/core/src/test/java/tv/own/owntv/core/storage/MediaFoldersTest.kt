@@ -120,7 +120,7 @@ class MediaFoldersTest {
 
     @Test
     fun `ensureIn creates all three and is safe to call twice`() {
-        val root = temp.newFolder("OwnTV")
+        val root = temp.newFolder("OTTPrime")
         MediaFolders.ensureIn(root)
         MediaFolders.ensureIn(root)
         listOf(MediaFolders.TV, MediaFolders.MOVIES, MediaFolders.SERIES).forEach { name ->

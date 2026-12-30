@@ -5,7 +5,7 @@ import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.OwnTVPalette
 
 /**
- * Material 3 tonal palette for OwnTV (teal-seeded). NEUTRAL + secondary/tertiary roles are
+ * Material 3 tonal palette for OTTPrime (teal-seeded). NEUTRAL + secondary/tertiary roles are
  * theme-only; the `primary` roles are seeded per [AccentColor] (default teal == these values).
  *
  * Dark uses a near-black background (#040e0b) so the panel colours pop against
@@ -16,7 +16,7 @@ import tv.own.owntv.core.theme.OwnTVPalette
  * Compose's [Color], which core cannot do — it carries the Compose runtime, not `compose-ui`.
  */
 
-// Brand mark color (the OwnTV play logo) — constant.
+// Brand mark color (the OTTPrime play logo) — constant.
 val AccentCyan = Color(OwnTVPalette.AccentCyan)
 
 // ---------------- DARK (M3 dark over near-black #040e0b) ----------------

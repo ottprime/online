@@ -503,7 +503,7 @@ class SportsRepository(
     }
 
     private companion object {
-        const val TAG = "OwnTV-Sports"
+        const val TAG = "OTTPrime-Sports"
         const val MIN_WAIT_MS = 1_000L
         const val DROP_AFTER_MS = 5 * 60_000L
         const val CACHE_DIR = "sports"

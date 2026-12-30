@@ -165,7 +165,7 @@ fun LanguageSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         stringResource(R.string.common_ok) to stringResource(R.string.settings_key_use),
         stringResource(R.string.common_back) to stringResource(R.string.settings_group_app),
     )
-    // Owner 13.11: no «help translate» QR / OwnTV project link in OTTPrime.
+    // Owner 13.11: no «help translate» QR / OTTPrime project link in OTTPrime.
     val translate: (@Composable () -> Unit)? = null
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_app)),

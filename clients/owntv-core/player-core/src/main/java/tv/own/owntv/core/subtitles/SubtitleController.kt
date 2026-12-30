@@ -44,7 +44,7 @@ class SubtitleController(
         val episode: Int?,
         /** Movie TMDB id, or the series' parent TMDB id for an episode. Null → query search. */
         val tmdbId: Long?,
-        /** Local media file when playing an OwnTV download — enables the moviehash enhancer. */
+        /** Local media file when playing an OTTPrime download — enables the moviehash enhancer. */
         val localFilePath: String? = null,
     ) {
         val mediaType: String get() = if (isEpisode) "SERIES" else "MOVIE"
@@ -398,9 +398,9 @@ class SubtitleController(
         "episode:${show.sourceId}:${show.remoteId ?: show.name}:S${ep.seasonNumber}E${ep.episodeNumber}"
 
     /**
-     * OwnTV stores ISO-639-2 (e.g. "eng"); OpenSubtitles wants 2-letter codes (e.g. "en").
+     * OTTPrime stores ISO-639-2 (e.g. "eng"); OpenSubtitles wants 2-letter codes (e.g. "en").
      *
-     * Covers every language OwnTV itself ships in, so a user whose app is in Czech or Swedish gets the
+     * Covers every language OTTPrime itself ships in, so a user whose app is in Czech or Swedish gets the
      * same filtering an English user does. Both the bibliographic and terminological 639-2 forms are
      * accepted where they differ (`ces`/`cze`, `deu`/`ger`, …) because tracks and playlists use either.
      * Norwegian Bokmål maps to "no": that is the code OpenSubtitles carries, not "nb".

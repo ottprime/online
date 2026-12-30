@@ -54,7 +54,7 @@ internal class PictureInPicture(context: Context) {
         publish()
     }
 
-    /** True while OwnTV opens a screen of another app: leaving for it must not open the window. */
+    /** True while OTTPrime opens a screen of another app: leaving for it must not open the window. */
     fun holdWindow(hold: Boolean) {
         held = hold
         publish()

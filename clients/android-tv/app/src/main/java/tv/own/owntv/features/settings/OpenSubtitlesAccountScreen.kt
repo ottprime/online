@@ -63,7 +63,7 @@ private fun defaultSearchLang(): String {
 
 /**
  * Settings › Content & metadata › OpenSubtitles account.
- * The connection is per OwnTV profile; users sign in with their own free OpenSubtitles account.
+ * The connection is per OTTPrime profile; users sign in with their own free OpenSubtitles account.
  */
 @Composable
 fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {

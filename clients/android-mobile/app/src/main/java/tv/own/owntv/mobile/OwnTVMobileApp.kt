@@ -98,7 +98,7 @@ class OwnTVMobileApp : Application(), androidx.work.Configuration.Provider {
         // after every catalog sync — using the two permissions this app's manifest removes.
         CoreBuildInfo.tvHome = false
         // This app's own releases, not the television's. Left at its default, an update check here
-        // would offer OwnTV-v*.apk — a different applicationId, which the installer refuses after
+        // would offer OTTPrime-v*.apk — a different applicationId, which the installer refuses after
         // the whole download.
         CoreBuildInfo.releaseRepo = "ottprime/online"
         CoreBuildInfo.releaseAssetMarker = "OTTPrime-Mobile"

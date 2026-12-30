@@ -73,7 +73,7 @@ publishing {
         }
     }
     repositories {
-        // A local staging repository; tools/publish_pages.py copies it into OwnTV's public Maven
+        // A local staging repository; tools/publish_pages.py copies it into OTTPrime's public Maven
         // repository (this repo's gh-pages branch, https://ahxn00.github.io/OwnTV_Core/maven).
         maven {
             name = "Staging"

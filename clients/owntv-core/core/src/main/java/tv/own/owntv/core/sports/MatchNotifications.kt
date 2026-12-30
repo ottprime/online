@@ -22,7 +22,7 @@ import tv.own.owntv.core.sports.model.MatchState
  * The host app's part in goal alerts — assigned in its `onCreate` **before Koin starts**, like
  * [AppIconSwitcher.mainActivityClass]. The phone sets [backgroundAllowed]; the television never does,
  * so it schedules nothing in the background even when a profile synced from the phone has "alerts
- * when OwnTV is closed" on (a TV that is off has nobody to tell).
+ * when OTTPrime is closed" on (a TV that is off has nobody to tell).
  */
 object MatchAlertHost {
     @Volatile var backgroundAllowed: Boolean = false

@@ -34,7 +34,7 @@ internal object TvImeDefaults {
     const val FALLBACK_KEYBOARD_FRACTION = 0.45f
     const val POLL_INTERVAL_MS = 100L
     const val POLL_DURATION_MS = 2_000L
-    const val TAG = "OwnTV-IME"
+    const val TAG = "OTTPrime-IME"
 }
 
 @Stable

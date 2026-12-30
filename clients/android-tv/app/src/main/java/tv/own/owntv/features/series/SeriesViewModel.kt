@@ -1089,7 +1089,7 @@ class SeriesViewModel(
             if (pid != null && (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, show.categoryId))) return@launch
             // External player (global toggle): launch only the selected episode (external players are
             // single-item — no prev/next queue). History is still recorded; resume position and the
-            // in-app HUD/progress tick are not, since OwnTV can't observe the external app.
+            // in-app HUD/progress tick are not, since OTTPrime can't observe the external app.
             // A protected item cannot go to an external player: no standard intent extra
             // carries a licence URL, so the other app would open it and fail on the first segment.
             // Play it here instead, where the licence request can actually be made.

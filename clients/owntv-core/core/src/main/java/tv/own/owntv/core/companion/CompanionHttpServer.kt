@@ -23,7 +23,7 @@ import tv.own.owntv.core.model.SourceType
 
 /**
  * Tiny embedded HTTP listener behind the Remote add-source flow. It serves a mobile-friendly,
- * OwnTV-themed form (Xtream / M3U / Stalker) that any device on the same Wi-Fi can open.
+ * OTTPrime-themed form (Xtream / M3U / Stalker) that any device on the same Wi-Fi can open.
  *
  * ## Security model
  * The QR encodes only the server URL — never the PIN. Opening it shows a PIN-entry gate; the visitor
@@ -276,7 +276,7 @@ class CompanionHttpServer(
 
             if (mode == CompanionMode.WEB_REMOTE && path.startsWith("/api/")) return handleWebRemote(socket, input, method, path.removePrefix("/api"), query, headers)
 
-            // --- local sync (LOCAL_SYNC mode) — no web page: the other OwnTV app talks here directly.
+            // --- local sync (LOCAL_SYNC mode) — no web page: the other OTTPrime app talks here directly.
 
             // Who is this? Answered to a device holding the PIN or an already-issued pairing secret,
             // so a phone can show "Living Room TV" before anyone commits to anything.

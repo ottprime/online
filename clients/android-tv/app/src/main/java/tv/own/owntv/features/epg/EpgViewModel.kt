@@ -625,7 +625,7 @@ class EpgViewModel(
         }
     }
 
-    /** "Play catch-up in…" in the programme menu steps through Ask · OwnTV player · External player. */
+    /** "Play catch-up in…" in the programme menu steps through Ask · OTTPrime player · External player. */
     fun setCatchupPlayer(mode: SettingsRepository.CatchupPlayer) {
         viewModelScope.launch { settings.setCatchupPlayer(mode) }
     }

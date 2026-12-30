@@ -18,7 +18,7 @@ import tv.own.owntv.player.ffmpeg.FfmpegLibrary
  */
 @UnstableApi
 object FfmpegAudio {
-    const val TAG = "OwnTV-FfmpegAudio"
+    const val TAG = "OTTPrime-FfmpegAudio"
 
     /**
      * The setting this process started with. Off is ExoPlayer's audio path from before FFmpeg audio, in

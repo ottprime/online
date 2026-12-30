@@ -762,7 +762,7 @@ class LiveTuneController(
                 // Into the ladder rather than straight to mpv: the ladder decides what "next" means.
                 handOver = { reason -> advance(channel, source, reason) },
                 onOpened = ::standDownAlarm,
-                // A provider back-off is a wait OwnTV agreed to; it is not charged to the budget.
+                // A provider back-off is a wait OTTPrime agreed to; it is not charged to the budget.
                 postponeDeadline = { ladder.postponeDeadline(it) },
                 log = ::engineLog,
             )

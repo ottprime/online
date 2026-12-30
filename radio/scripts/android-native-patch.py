@@ -55,10 +55,10 @@ if 'NowPlayingWidget' not in s:
 for perm in ['android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK']:
     if f'"{perm}"' not in s:
         s = s.replace('<application', f'<uses-permission android:name="{perm}" />\n    <application', 1)
-if 'OTTPrimebackService' not in s:
+if 'OTTPrimePlaybackService' not in s:
     s = s.replace('</application>', '''
         <!-- Шторка, экран блокировки, наушники, Bluetooth -->
-        <service android:name=".OTTPrimebackService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+        <service android:name=".OTTPrimePlaybackService" android:exported="true" android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>

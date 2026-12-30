@@ -189,7 +189,7 @@ private fun TrailerPlayerContent(videoKey: String, title: String?, onExit: () ->
                 }
             }
         }
-        // OwnTV supplies the TV-safe D-pad controls; do not make WebView render a second control layer.
+        // OTTPrime supplies the TV-safe D-pad controls; do not make WebView render a second control layer.
         runCatching { playerView.initialize(listener, playerOptions) }.onFailure { failed = true }
         onDispose { player = null; runCatching { playerView.release() } }
     }

@@ -1,4 +1,4 @@
-// Root build file for the OwnTV mobile app. Everything the app is built on — the database, sync,
+// Root build file for the OTTPrime mobile app. Everything the app is built on — the database, sync,
 // EPG, backup, settings storage, the playback engine and every user-visible string — comes from the
 // core library repository (ahXN00/OwnTV_Core); this repo holds the phone/tablet shell only.
 plugins {

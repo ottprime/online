@@ -1,7 +1,7 @@
 package tv.own.owntv.core.theme
 
 /**
- * The one place OwnTV's colour values are written down, shared by the TV app and the mobile app.
+ * The one place OTTPrime's colour values are written down, shared by the TV app and the mobile app.
  *
  * Values are ARGB longs rather than `androidx.compose.ui.graphics.Color` because core carries the
  * Compose *runtime* only — no `compose-ui` — and because the two apps build different colour
@@ -19,7 +19,7 @@ package tv.own.owntv.core.theme
  */
 object OwnTVPalette {
 
-    /** Brand mark colour (the OwnTV play logo) — constant, and the default teal accent. */
+    /** Brand mark colour (the OTTPrime play logo) — constant, and the default teal accent. */
     const val AccentCyan = 0xFF52DBC8L
 
     // ---------------- DARK (M3 dark over near-black #040e0b) ----------------

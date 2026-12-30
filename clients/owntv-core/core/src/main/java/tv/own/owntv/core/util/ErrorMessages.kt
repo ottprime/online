@@ -39,7 +39,7 @@ sealed interface FriendlySyncFailure {
  * callers turn the common "everything failed" case into a semantic offline state instead of a
  * stack-trace-ish string.
  *
- * The English needles below are stable comparison keys emitted by OwnTV's own networking code;
+ * The English needles below are stable comparison keys emitted by OTTPrime's own networking code;
  * translating either the throw sites or these needles would silently break classification.
  */
 fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure = when {

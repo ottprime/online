@@ -113,7 +113,7 @@ fun AppIconSettingsDialog(chosen: AppIcon, onPick: (AppIcon) -> Unit, onDismiss:
 }
 
 /**
- * "Restart OwnTV?" on its own, for a restore that brought in a different icon than the launcher's.
+ * "Restart OTTPrime?" on its own, for a restore that brought in a different icon than the launcher's.
  * Restart now switches the icon and reopens the app through it; Later leaves it to [AppIconSwitcher],
  * which applies it the next time the app is in the background.
  */

@@ -53,7 +53,7 @@ internal class WizardAction(val label: String, val onClick: () -> Unit, val focu
 internal enum class WizardStep { LANGUAGE, DISPLAY, PROFILE, PLAYLIST, READY }
 
 /**
- * Every setup step's frame: the Stage background, the OwnTV lockup top left, the step
+ * Every setup step's frame: the Stage background, the OTTPrime lockup top left, the step
  * dots top right, one glass panel (1040 wide, centred, from y 170) with a 42 px title, 19 px text and the
  * step's rows or cards, then [back] bottom-left and [next] bottom-right, and the key hints at the bottom.
  * Back on the remote calls [back] (or [onBack] where the step has no Back button).
@@ -74,7 +74,7 @@ internal fun WizardFrame(
     if (onBack != null) BackHandler { onBack() }
     val a = stageAccent
     BoxWithConstraints(Modifier.fillMaxSize().stageBackground(a.accent)) {
-        // The OwnTV lockup: the play mark on its cream tile, the name beside it.
+        // The OTTPrime lockup: the play mark on its cream tile, the name beside it.
         Row(
             Modifier.padding(start = 64.mpx, top = 56.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),

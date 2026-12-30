@@ -219,7 +219,7 @@
     <string name="companion_image_too_large">Це зображення завелике (максимум 25 МБ).</string>
     <string name="companion_download_page_title">OTTPrime — Завантажити резервну копію</string>
     <string name="companion_download_heading">Завантажте свою резервну копію</string>
-    <string name="companion_download_description">Ваш телевізор підготував файл резервної копії OTTPrime. Натисніть кнопку, щоб зберегти його на цьому пристрої (owntv-backup.own). Зберігайте його в надійному місці: пізніше з нього можна буде відновитися.</string>
+    <string name="companion_download_description">Ваш телевізор підготував файл резервної копії OTTPrime. Натисніть кнопку, щоб зберегти його на цьому пристрої (ottprime-backup.own). Зберігайте його в надійному місці: пізніше з нього можна буде відновитися.</string>
     <string name="companion_download_backup">Завантажити резервну копію</string>
     <string name="companion_error_bad_request">Некоректний запит</string>
     <string name="companion_error_body_too_large">Тіло запиту завелике.</string>

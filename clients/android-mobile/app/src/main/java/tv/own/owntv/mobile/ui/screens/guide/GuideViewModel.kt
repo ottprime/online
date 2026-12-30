@@ -706,7 +706,7 @@ class GuideViewModel(
         }
     }
 
-    /** "Play catch-up in…" steps through Always ask · OwnTV player · External player — Settings › Catch-up's value. */
+    /** "Play catch-up in…" steps through Always ask · OTTPrime player · External player — Settings › Catch-up's value. */
     val catchupPlayer: StateFlow<SettingsRepository.CatchupPlayer> = settings.catchupPlayer
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.CatchupPlayer.INTERNAL)
 

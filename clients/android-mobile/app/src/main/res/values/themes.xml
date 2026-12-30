@@ -12,7 +12,7 @@
       translucent: #0` the instant the button was tapped.
 
       DayNight rather than a fixed light or dark: this theme dresses system-drawn surfaces, and those
-      follow the phone. OwnTV's own light/dark setting is a Compose matter and is unaffected.
+      follow the phone. OTTPrime's own light/dark setting is a Compose matter and is unaffected.
     -->
     <style name="Theme.OwnTVMobile" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/owntv_window_bg</item>
@@ -60,7 +60,7 @@
 
     <!--
       The route button's own dressing, and nothing else: which way round the icon is tinted. It is
-      applied through a ContextThemeWrapper in CastRouteButton.kt, because that choice follows OwnTV's
+      applied through a ContextThemeWrapper in CastRouteButton.kt, because that choice follows OTTPrime's
       theme setting rather than the phone's night mode.
     -->
     <style name="Theme.OwnTVMobile.CastButton" parent="Theme.AppCompat.NoActionBar">
@@ -69,7 +69,7 @@
 
     <!--
       The same button on a light surface. Which of the two is used is decided from the app's OWN
-      theme rather than from the system's night mode, because OwnTV's theme is a setting: a user on
+      theme rather than from the system's night mode, because OTTPrime's theme is a setting: a user on
       Light with the phone in dark mode would otherwise get a white icon on a white bar.
     -->
     <!-- A light AppCompat parent too: MediaRouter picks its default icon (white or dark) from the theme. -->

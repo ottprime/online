@@ -138,7 +138,7 @@ fun AboutPage(onOpenLanguage: (() -> Unit)?, modifier: Modifier = Modifier) {
                     .show()
             },
         )
-        // The project's own community channel and site go here once they exist (not OwnTV's).
+        // The project's own community channel and site go here once they exist (not OTTPrime's).
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             StageTool(onClick = { openLink(context, TELEGRAM_CHANNEL_URL) }, label = stringResource(R.string.about_telegram_channel), icon = MobileIcons.Translate)

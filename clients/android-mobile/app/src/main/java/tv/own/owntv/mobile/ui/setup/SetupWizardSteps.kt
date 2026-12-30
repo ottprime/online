@@ -67,7 +67,7 @@ import tv.own.owntv.mobile.ui.stage.stageText
 
 /**
  * The first-run wizard's own steps, the TV's sequence and words, each in a [WizardFrame]:
- * Welcome → Display → Before you start → Set up OwnTV → Who's watching? → Add a playlist. The TV's chooser
+ * Welcome → Display → Before you start → Set up OTTPrime → Who's watching? → Add a playlist. The TV's chooser
  * for a backup has no step here: a phone has its own file picker, so Restore goes straight to it.
  */
 

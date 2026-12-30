@@ -65,7 +65,7 @@ public class OTTPrimeNativePlugin extends Plugin {
         OTTPrime p = OTTPrime.get(getContext());
         p.setListener(null);
         p.stop();
-        OTTPrimebackService.stop(getContext());
+        OTTPrimePlaybackService.stop(getContext());
         prefs(getContext()).edit().putBoolean("np_playing", false).apply();
         NowPlayingWidget.updateAll(getContext());
         super.handleOnDestroy();
@@ -222,7 +222,7 @@ public class OTTPrimeNativePlugin extends Plugin {
         JSArray f = new JSArray();
         for (float x : OTTPrimeDsp.FREQS) f.put((int) x);
         JSObject o = new JSObject();
-        o.put("version", 2); // 2 — своя карточка в шторке и на экране блокировки (OTTPrimebackService)
+        o.put("version", 2); // 2 — своя карточка в шторке и на экране блокировки (OTTPrimePlaybackService)
         o.put("bands", f);
         call.resolve(o);
     }

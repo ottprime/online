@@ -29,7 +29,7 @@
         tools:ignore="ScopedStorage" />
 
     <!-- Settings › App › Auto start. From Android 10 an app may open itself from the background only
-         with "Display over other apps"; OwnTV asks for it when an auto-start option is turned on and
+         with "Display over other apps"; OTTPrime asks for it when an auto-start option is turned on and
          draws nothing over other apps. RECEIVE_BOOT_COMPLETED merges in from :core. The wake listener
          is a specialUse foreground service: no other type describes waiting for the screen to come on. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -95,7 +95,7 @@
         <!-- One launcher activity per icon colour (core's AppIcon); AppIconSwitcher keeps exactly one
              enabled. MainActivity is the default (Eggshell) and keeps its name, so an icon placed before this change still
              opens the app. Each carries its own icon, banner and launch-screen theme, and ALL intent
-             filters: a disabled activity resolves nothing, so the owntv:// links always reach the enabled
+             filters: a disabled activity resolves nothing, so the ottprime:// links always reach the enabled
              one. LEANBACK_LAUNCHER shows it on TV launchers; LAUNCHER on phone/tablet/box home screens.
              configChanges: a remote waking up (keyboard/navigation), an HDR or frame-rate mode switch
              (uiMode/colorMode/screen*) or a density change must not rebuild the Activity mid-film — that
@@ -126,10 +126,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -164,10 +164,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -202,10 +202,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -240,10 +240,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -278,10 +278,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -316,10 +316,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -354,10 +354,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -392,10 +392,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->
@@ -431,10 +431,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="play"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
                 <data
                     android:host="open"
-                    android:scheme="owntv" />
+                    android:scheme="ottprime" />
             </intent-filter>
             <!-- Owner 16.11: the phone remote's «OTTPrime» button. Each build has its own scheme, so it opens this
                  app directly instead of a chooser (market://launch went to RuStore / the launcher). -->

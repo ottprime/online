@@ -635,7 +635,7 @@ internal object CompanionHtml {
     }
 
     /**
-     * The only page local sync serves. There is nothing for a browser to do here — the other OwnTV
+     * The only page local sync serves. There is nothing for a browser to do here — the other OTTPrime
      * app is the client — but the address is discoverable and shown on screen, so someone will type
      * it in, and a blank page or a 404 would look like the feature is broken.
      */
@@ -663,7 +663,7 @@ internal object CompanionHtml {
         return page(context, c.downloadTitle, """
             <div class="card"><h1>${c.downloadHeading.h()}</h1>
               <p>${c.downloadDescription.h()}</p>
-              <a class="go" href="/backup.own?pin=$pin" download="owntv-backup.own" style="display:block;text-align:center;text-decoration:none">${c.downloadBackup.h()}</a>
+              <a class="go" href="/backup.own?pin=$pin" download="ottprime-backup.own" style="display:block;text-align:center;text-decoration:none">${c.downloadBackup.h()}</a>
             </div>
         """.trimIndent())
     }

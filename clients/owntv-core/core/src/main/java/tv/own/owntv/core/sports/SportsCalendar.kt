@@ -336,7 +336,7 @@ class SportsCalendar(
     }
 
     internal companion object {
-        private const val TAG = "OwnTV-Sports"
+        private const val TAG = "OTTPrime-Sports"
         private const val CACHE_DIR = "sports"
         private const val CALENDAR_DIR = "calendar"
         private const val VERSION = 1

@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.toArgb
 import tv.own.owntv.core.theme.AccentColor
 
 /**
- * OwnTV's resolved Material 3 color roles for the current theme + accent. Read as `OwnTVTheme.colors`.
+ * OTTPrime's resolved Material 3 color roles for the current theme + accent. Read as `OwnTVTheme.colors`.
  *
  * Exposes the full M3 surface-container tiers and primary/secondary/tertiary roles the MD3 UI needs.
  * A few legacy aliases (`panel`/`card`/`rail`/`textPrimary`/`textSecondary`/`accent`) map onto M3

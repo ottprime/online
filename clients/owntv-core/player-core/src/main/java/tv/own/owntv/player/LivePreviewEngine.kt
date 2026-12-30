@@ -135,7 +135,7 @@ class LivePreviewEngine(
 
     private var player: ExoPlayer? = null
     /** Media3 independently sends Surface.setFrameRate hints unless explicitly disabled. Keep that path
-     *  tied to OwnTV's AFR toggle too; the default preview/in-pane state must never switch the display. */
+     *  tied to OTTPrime's AFR toggle too; the default preview/in-pane state must never switch the display. */
     @Volatile private var autoFrameRateEnabled = false
     /** Per-tile video ceiling; null = no cap, which is every case but Multiview. See [setMaxVideoHeight]. */
     @Volatile private var maxVideoHeight: Int? = null
@@ -675,7 +675,7 @@ class LivePreviewEngine(
         }
         // Which side of the HDMI cable is decoding, and whether the safety net has already fired. This is
         // the only way to verify a surround setup without a receiver that shows its own input format:
-        // "passthrough" means the TV/receiver is decoding, "decoded" means OwnTV is and the sink gets PCM.
+        // "passthrough" means the TV/receiver is decoding, "decoded" means OTTPrime is and the sink gets PCM.
         out += StreamInfoRow(
             StreamInfoLabel.AUDIO_OUTPUT,
             StreamInfoValue.AudioOutput(

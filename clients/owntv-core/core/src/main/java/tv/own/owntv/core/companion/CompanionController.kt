@@ -98,7 +98,7 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
     fun startForBackupDownload(port: Int, file: File) = startInternal(port, CompanionMode.BACKUP_DOWNLOAD, file)
 
     /**
-     * Starts the companion server for local sync between two OwnTV devices.
+     * Starts the companion server for local sync between two OTTPrime devices.
      *
      * The only mode that both receives and serves in one session, because a merge does both: an
      * uploaded container arrives on [backups] exactly as it does in backup-restore mode, and [file]

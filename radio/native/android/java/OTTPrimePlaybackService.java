@@ -19,15 +19,15 @@ import androidx.media3.session.MediaSessionService;
  * там знают список станций.
  */
 @OptIn(markerClass = UnstableApi.class)
-public class OTTPrimebackService extends MediaSessionService {
-    private static volatile OTTPrimebackService inst;
+public class OTTPrimePlaybackService extends MediaSessionService {
+    private static volatile OTTPrimePlaybackService inst;
     private MediaSession session;
 
     /** Запустить сервис (вызывается, когда пользователь включает радио — приложение на экране) */
     static void start(Context c) {
         if (inst != null) return;
         try {
-            c.startService(new Intent(c, OTTPrimebackService.class));
+            c.startService(new Intent(c, OTTPrimePlaybackService.class));
         } catch (Exception ignored) {
             // Android 12+: из фона сервис не стартует — запустится при следующем нажатии в приложении
         }
@@ -35,13 +35,13 @@ public class OTTPrimebackService extends MediaSessionService {
 
     static void stop(Context c) {
         try {
-            c.stopService(new Intent(c, OTTPrimebackService.class));
+            c.stopService(new Intent(c, OTTPrimePlaybackService.class));
         } catch (Exception ignored) {}
     }
 
     /** Плеер пересоздан (сменили буфер) — карточка переключается на новый */
     static void playerChanged(@NonNull Player p) {
-        OTTPrimebackService s = inst;
+        OTTPrimePlaybackService s = inst;
         if (s != null && s.session != null) s.session.setPlayer(new RemotePlayer(s, p));
     }
 

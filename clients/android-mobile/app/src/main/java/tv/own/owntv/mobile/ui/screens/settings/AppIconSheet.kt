@@ -130,7 +130,7 @@ private fun AppIcon.launcherRes(): Int = when (this) {
 }
 
 /**
- * "Restart OwnTV?" after a new icon was saved (from Settings, or brought in by a restore). Restart now switches the
+ * "Restart OTTPrime?" after a new icon was saved (from Settings, or brought in by a restore). Restart now switches the
  * launcher icon and reopens the app through it; Later leaves it to [AppIconSwitcher], which applies it the next
  * time the app is in the background.
  */

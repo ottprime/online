@@ -3209,7 +3209,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     /**
-     * "Give up after": how long a live channel may take to produce a picture before OwnTV stops trying
+     * "Give up after": how long a live channel may take to produce a picture before OTTPrime stops trying
      * and shows the error, however many engine/format combinations the fallback ladder has left.
      *
      * 0 = Never, the behaviour before this setting existed: each rung keeps its own timeout and nothing
@@ -3676,7 +3676,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // Values the UI can only ever write in range are checked here too — see [SettingsImportRules].
             fun each(k: Preferences.Key<*>, apply: () -> Unit) {
                 if (keepDeviceSettings && k.name in deviceSpecificSettings) return
-                if (o.has(k.name)) runCatching(apply).onFailure { android.util.Log.w("OwnTV-Settings", "settings import: skipped ${k.name}") }
+                if (o.has(k.name)) runCatching(apply).onFailure { android.util.Log.w("OTTPrime-Settings", "settings import: skipped ${k.name}") }
             }
             backupStringKeys.forEach { k ->
                 each(k) { SettingsImportRules.string(k.name, o.getString(k.name))?.let { prefs[k] = it } }

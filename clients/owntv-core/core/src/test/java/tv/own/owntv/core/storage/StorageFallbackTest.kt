@@ -20,13 +20,13 @@ class StorageFallbackTest {
 
     @Test
     fun `a chosen folder that is missing but can be made is used`() {
-        assertTrue(StorageAccess.isUsableDir(File(temp.root, "OwnTV/Downloads")))
+        assertTrue(StorageAccess.isUsableDir(File(temp.root, "OTTPrime/Downloads")))
     }
 
     @Test
     fun `a folder whose volume is gone is not used`() {
         // A removed stick: the path's parent is not a directory any more, so nothing can be made there.
         val notADirectory = temp.newFile("unmounted")
-        assertFalse(StorageAccess.isUsableDir(File(notADirectory, "OwnTV")))
+        assertFalse(StorageAccess.isUsableDir(File(notADirectory, "OTTPrime")))
     }
 }

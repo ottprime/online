@@ -110,7 +110,7 @@ public class OTTPrime {
         player.setHandleAudioBecomingNoisy(true); // выдернули наушники — пауза
         player.setWakeMode(C.WAKE_MODE_NETWORK); // экран выключен — сеть и процессор не засыпают
         player.setVolume(volume);
-        OTTPrimebackService.playerChanged(player);
+        OTTPrimePlaybackService.playerChanged(player);
         player.addListener(new Player.Listener() {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
@@ -255,7 +255,7 @@ public class OTTPrime {
             ensure();
             if (url.isEmpty()) return;
             wantPlay = true;
-            OTTPrimebackService.start(ctx);
+            OTTPrimePlaybackService.start(ctx);
             // Пауза дольше 3 с — подключаемся к эфиру заново, чтобы играло «сейчас», а не старый кусок
             boolean stale = pausedAt > 0 && SystemClock.elapsedRealtime() - pausedAt > 3000;
             pausedAt = 0;

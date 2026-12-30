@@ -27,7 +27,7 @@ import java.io.IOException
  * In-app updates straight from GitHub Releases: checks the repo's latest release, compares its tag
  * with the installed version, downloads the release APK, and hands it to the system installer.
  * No server of our own — each app's releases CI already publishes one APK per ABI flavour per tag
- * (`OwnTV-vX.Y.Z.apk` / `OwnTV-x86_64-vX.Y.Z.apk` on the television, `OwnTV-Mobile-…` on the phone),
+ * (`OTTPrime-vX.Y.Z.apk` / `OTTPrime-x86_64-vX.Y.Z.apk` on the television, `OTTPrime-Mobile-…` on the phone),
  * and the asset matching this device's ABI is chosen, so updates also work on an x86_64 emulator.
  * **Which repository is asked is the host app's to say** — see [CoreBuildInfo.releaseRepo].
  */
@@ -51,7 +51,7 @@ class UpdateManager(
         /** Internal storage cannot hold the APK twice (download + install session). */
         data class NotEnoughSpace(val requiredBytes: Long) : Failure
 
-        /** The file that arrived is truncated or not a readable OwnTV package — never install it. */
+        /** The file that arrived is truncated or not a readable OTTPrime package — never install it. */
         data object DamagedDownload : Failure
 
         /** The system installer refused the package; [message] is its own wording when it gave one. */
@@ -111,7 +111,7 @@ class UpdateManager(
                 val request = Request.Builder()
                     .url("https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases/" + (CoreBuildInfo.releaseTag?.let { "tags/$it" } ?: "latest"))
                     .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "OwnTV")
+                    .header("User-Agent", "OTTPrime")
                     .build()
                 client.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) throw CheckHttpException(resp.code)
@@ -163,7 +163,7 @@ class UpdateManager(
                 val dir = File(context.filesDir, "updates").apply { mkdirs() }
                 val out = File(dir, "owntv-update.apk")
                 out.delete() // never build on top of a previous half-download
-                val request = Request.Builder().url(info.apkUrl).header("User-Agent", "OwnTV").build()
+                val request = Request.Builder().url(info.apkUrl).header("User-Agent", "OTTPrime").build()
                 try {
                     client.newCall(request).execute().use { resp ->
                         if (!resp.isSuccessful) throw DownloadHttpException(resp.code)

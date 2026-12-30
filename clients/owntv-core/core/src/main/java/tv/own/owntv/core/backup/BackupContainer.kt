@@ -10,7 +10,7 @@ import java.util.zip.ZipOutputStream
 /**
  * The `.own` backup container — what [BackupManager.export] writes from v4.2 on.
  *
- * A backup is no longer a bare `owntv-backup.json`. Two reasons:
+ * A backup is no longer a bare `ottprime-backup.json`. Two reasons:
  *
  * 1. **It has to carry files, not just text.** The Glass background picture lives in app-private
  *    storage as an absolute path (`filesDir/backgrounds/background_<ts>.jpg`). Backing that *path* up
@@ -96,7 +96,7 @@ object BackupContainer {
         /** A `.own` sealed with a passphrase — [open] needs the password. */
         ENCRYPTED_CONTAINER,
 
-        /** A pre-4.2 bare `owntv-backup.json`. Still restorable, forever. */
+        /** A pre-4.2 bare `ottprime-backup.json`. Still restorable, forever. */
         LEGACY_JSON,
 
         /** Not something we can read. */
@@ -170,7 +170,7 @@ object BackupContainer {
         // Streamed, not read whole: on a TV every full copy of a large backup counts.
         Kind.CONTAINER -> file.inputStream().buffered().use { unzip(it) }
         Kind.ENCRYPTED_CONTAINER -> unzip(decryptContainer(file.readBytes(), passphrase).inputStream())
-        Kind.UNKNOWN -> error("Not an OwnTV backup file")
+        Kind.UNKNOWN -> error("Not an OTTPrime backup file")
     }
 
     private fun decryptContainer(bytes: ByteArray, passphrase: String?): ByteArray {
@@ -215,7 +215,7 @@ object BackupContainer {
             }
         }
         return Payload(
-            json = json ?: error("Not an OwnTV backup file"),
+            json = json ?: error("Not an OTTPrime backup file"),
             wallpaper = wallpaper,
             subtitles = subtitles,
             avatars = avatars,

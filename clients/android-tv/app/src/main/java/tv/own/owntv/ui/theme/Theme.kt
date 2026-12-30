@@ -17,7 +17,7 @@ import tv.own.owntv.core.theme.PopupSizeScale
 import tv.own.owntv.core.theme.ThemeMode
 
 /**
- * Available OwnTV themes. Persisted via DataStore and selectable from Settings → Theme.
+ * Available OTTPrime themes. Persisted via DataStore and selectable from Settings → Theme.
  * SYSTEM follows the platform dark/light setting.
  */
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
@@ -34,7 +34,7 @@ val LocalFocusBorderWidth = staticCompositionLocalOf { Dimens.FocusBorderWidth }
 /** The offered ring widths in dp — thin, normal, thick, extra thick. 2 dp is the shipped default. */
 val FocusBorderWidthChoices = listOf(1, 2, 4, 6)
 
-/** Map the resolved OwnTV tokens onto a tv-material3 M3 [ColorScheme]. */
+/** Map the resolved OTTPrime tokens onto a tv-material3 M3 [ColorScheme]. */
 private fun schemeFrom(c: OwnTVColors): ColorScheme =
     if (c.isDark) {
         darkColorScheme(

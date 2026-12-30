@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
  * `Activity.attachBaseContext`. DataStore is asynchronous and cannot be read cleanly from those
  * lifecycle hooks without blocking or restructuring startup. This one bootstrap-critical setting
  * therefore lives in SharedPreferences — alone, with no DataStore mirror, no dual write, and no
- * mirror-repair collector (all of v1's reconciliation complexity is gone because OwnTV no longer
+ * mirror-repair collector (all of v1's reconciliation complexity is gone because OTTPrime no longer
  * participates in the Android system per-app-language screen).
  *
  * Every locale write goes through [set]: the in-app picker, "reset to system default" (`""`),

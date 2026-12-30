@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * Settings › App › Auto start: open OwnTV by itself when the TV starts up, when it wakes from sleep,
+ * Settings › App › Auto start: open OTTPrime by itself when the TV starts up, when it wakes from sleep,
  * or both. Device-wide rather than per profile, because both are about the television, not the viewer.
  * Both are off until the user turns them on.
  */

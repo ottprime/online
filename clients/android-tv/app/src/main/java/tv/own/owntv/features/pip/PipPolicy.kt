@@ -2,7 +2,7 @@ package tv.own.owntv.features.pip
 
 import kotlin.math.roundToInt
 
-/** Everything that decides whether leaving OwnTV right now moves the video into a picture-in-picture window. */
+/** Everything that decides whether leaving OTTPrime right now moves the video into a picture-in-picture window. */
 internal data class PipConditions(
     /** Settings › Video player › Picture-in-picture when leaving the app. */
     val optionOn: Boolean,

@@ -155,7 +155,7 @@ class WatchReader(private val data: WatchData) {
         match.broadcasts.flatMap { b -> likelyByLeague.getOrPut("b:${b.name}") { data.channelsNamingAll(ftsWords(b.name)) } }
 
     companion object {
-        internal const val TAG = "OwnTV-Sports"
+        internal const val TAG = "OTTPrime-Sports"
 
         /** A slot reads programmes starting two hours before kick-off (pre-match shows) to 30 min after. */
         const val SLOT_BEFORE_MS = 2 * 60 * 60_000L

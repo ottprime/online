@@ -310,7 +310,7 @@ class DownloadsViewModel(
      * app's own folder is invisible to a file manager, so this is how a saved film leaves the app.
      *
      * It used to be a copy, and a copy left the user with two of everything: the row still pointed
-     * at the app's hidden copy, so deleting the download in OwnTV freed nothing the user could see
+     * at the app's hidden copy, so deleting the download in OTTPrime freed nothing the user could see
      * and left the exported file behind with nothing tracking it. Now the row **follows the file** —
      * the list, the location row and playback all point at the copy the user chose to keep.
      *

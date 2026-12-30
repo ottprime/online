@@ -348,7 +348,7 @@ object PlaybackErrorLog {
     }
 
     /**
-     * Scoped-storage writer. Reuses OwnTV's existing report instead of creating `(1)`, `(2)`, … files.
+     * Scoped-storage writer. Reuses OTTPrime's existing report instead of creating `(1)`, `(2)`, … files.
      *
      * `@RequiresApi` states what the single caller above already guarantees with its `SDK_INT >= Q`
      * check. It is documentation that lint can read: AGP 9.4's lint no longer follows that guard

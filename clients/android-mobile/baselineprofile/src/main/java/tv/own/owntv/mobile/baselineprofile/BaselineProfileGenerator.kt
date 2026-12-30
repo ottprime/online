@@ -8,7 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Records the OwnTV Mobile baseline profile.
+ * Records the OTTPrime Mobile baseline profile.
  *
  * Everything this journey touches is AOT-compiled into the shipped APK, so the Compose runtime,
  * Room's query machinery, Koin's graph resolution and the shell composition no longer run

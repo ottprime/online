@@ -25,10 +25,10 @@ import androidx.compose.ui.window.DialogWindowProvider
 import tv.own.owntv.ui.theme.PopupFontTheme
 
 /**
- * The single host for OwnTV modal popups.
+ * The single host for OTTPrime modal popups.
  *
  * MainActivity deliberately keeps Android TV's broadly-compatible `adjustPan`. Each modal owns a
- * focus-isolated platform window configured as `adjustNothing`; OwnTV measures the unobstructed
+ * focus-isolated platform window configured as `adjustNothing`; OTTPrime measures the unobstructed
  * display band and lays the popup out inside it. This also works with TV keyboards which publish no
  * useful IME inset and ignore `adjustResize`.
  *

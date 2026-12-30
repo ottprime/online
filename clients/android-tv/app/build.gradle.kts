@@ -202,7 +202,7 @@ android {
         }
         release {
             // Stable AGP release optimization API. Keep both code and resource shrinking enabled;
-            // the optimized default rules are extended by OwnTV's project-specific keep rules.
+            // the optimized default rules are extended by OTTPrime's project-specific keep rules.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -422,7 +422,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     // Baseline profiles: installs the merged library profiles (Compose, Media3, Room, ...) into
-    // ART on first launch. OwnTV is sideloaded, so without this the bundled profiles never apply.
+    // ART on first launch. OTTPrime is sideloaded, so without this the bundled profiles never apply.
     implementation(libs.androidx.profileinstaller)
 
     // Compat splash screen — branded cold start instead of a blank window.
@@ -449,7 +449,7 @@ dependencies {
 
     // Media playback — libmpv (FFmpeg) is NOT declared here. `:player-core` exposes it as `api`, so it
     // arrives with core, on core's version. Two hosts each naming their own copy is exactly the
-    // duplicate-class / duplicate-.so conflict the swap to OwnTV's own libmpv build ran into.
+    // duplicate-class / duplicate-.so conflict the swap to OTTPrime's own libmpv build ran into.
     // Media3 / ExoPlayer — used ONLY for the VOD + image-subtitle (PGS/VOBSUB/DVB) handoff, where it
     // keeps video zero-copy AND renders bitmap subs on its own layer (mpv's direct path can't). Not a
     // sidecar: mpv is stopped first, so the provider only ever sees one connection.

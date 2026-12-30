@@ -14,7 +14,7 @@ import tv.own.owntv.core.theme.parseAccentHex
 import tv.own.owntv.core.theme.roles
 
 /**
- * OwnTV's palette as a Material 3 [ColorScheme] for touch.
+ * OTTPrime's palette as a Material 3 [ColorScheme] for touch.
  *
  * Every value comes from core's [OwnTVPalette], which is also what the TV app draws with, so the
  * two apps are recognisably one product and a colour change lands in both at once. What differs

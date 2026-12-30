@@ -36,7 +36,7 @@ class MediaTargetTest {
 
     @Test
     fun `a path round-trips through stored unchanged`() {
-        val file = File(temp.newFolder("OwnTV"), "Interstellar.mp4")
+        val file = File(temp.newFolder("OTTPrime"), "Interstellar.mp4")
         assertEquals(file.absolutePath, MediaTarget.Path(file).stored)
         assertEquals("Interstellar.mp4", MediaTarget.Path(file).displayName)
     }
@@ -66,7 +66,7 @@ class MediaTargetTest {
     @Test
     fun `a destination whose folder is gone is not writable`() {
         val volume = temp.newFolder("removable")
-        val target = MediaTarget.Path(File(File(volume, "OwnTV"), "film.mp4"))
+        val target = MediaTarget.Path(File(File(volume, "OTTPrime"), "film.mp4"))
         // The parent can be made, so it is writable…
         assertTrue(target.ensureWritable())
         // …but a volume that has been unmounted under it is not, and must not be papered over.

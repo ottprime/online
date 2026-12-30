@@ -33,7 +33,7 @@ val playerModule = module {
             heroPreview = get(),
         )
     }
-    // A screen of another app that OwnTV opens itself: no picture-in-picture, the same stop as Home.
+    // A screen of another app that OTTPrime opens itself: no picture-in-picture, the same stop as Home.
     single {
         val engines = get<tv.own.owntv.player.PlaybackEngines>()
         tv.own.owntv.features.pip.AppHandOff(

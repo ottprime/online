@@ -81,7 +81,7 @@ import tv.own.owntv.mobile.ui.stage.StageButtonStyle
 
 /** What the picker offers to create. A `.own` is a ZIP, and no MIME type of its own exists for it. */
 private const val BACKUP_MIME = "application/octet-stream"
-private const val BACKUP_FILE_NAME = "owntv-backup.own"
+private const val BACKUP_FILE_NAME = "ottprime-backup.own"
 
 /** Where a backup goes once its contents are chosen: a picked file, another device by Remote, or the share sheet. */
 private enum class BackupTarget { FILE, REMOTE, SHARE }

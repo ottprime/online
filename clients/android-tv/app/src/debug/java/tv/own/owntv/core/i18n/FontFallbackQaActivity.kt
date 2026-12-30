@@ -39,7 +39,7 @@ class FontFallbackQaActivity : ComponentActivity() {
                         .padding(32.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    QaSection("Normal OwnTV typography")
+                    QaSection("Normal OTTPrime typography")
                     PopupFontTheme { QaSection("PopupFontTheme at 1f") }
                     PopupFontTheme(fontScale = 0.75f) {
                         QaSection("Compact PopupFontTheme at 0.75f")
@@ -62,13 +62,13 @@ private fun QaSection(heading: String) {
         Text("Traditional Chinese — 繁體中文：正在播放電視節目")
         Text("Japanese — 日本語：テレビ番組を再生中")
         Text("Korean — 한국어: 텔레비전 프로그램 재생 중")
-        Text("Malayalam — മലയാളം: OwnTV-ലേക്ക് സ്വാഗതം")
-        Text("Hindi — हिन्दी: OwnTV में आपका स्वागत है")
-        Text("Bangla — বাংলা: OwnTV-তে স্বাগতম")
+        Text("Malayalam — മലയാളം: OTTPrime-ലേക്ക് സ്വാഗതം")
+        Text("Hindi — हिन्दी: OTTPrime में आपका स्वागत है")
+        Text("Bangla — বাংলা: OTTPrime-তে স্বাগতম")
         Text("Cyrillic — Русский: Сейчас в эфире")
         Text("Greek — Ελληνικά: Τώρα παίζει")
-        Text("Mixed Latin/Arabic — OwnTV • الحلقة 12 • HD")
-        Text("Mixed Latin/CJK — OwnTV • 第12話 • 4K")
+        Text("Mixed Latin/Arabic — OTTPrime • الحلقة 12 • HD")
+        Text("Mixed Latin/CJK — OTTPrime • 第12話 • 4K")
         Text("Provider title — الأخبار الدولية / 世界ニュース")
         Text("Provider subtitle — الحلقة الجديدة / 新しいエピソード")
         Text("Channel — القناة الأولى / 総合テレビ")

@@ -33,7 +33,7 @@ dependencyResolutionManagement {
         // (built from https://github.com/ahXN00/OwnTV_Core) and tv.own.owntv:libmpv, the mpv engine
         // (https://github.com/ahXN00/OwnTV_libmpv). Served from OwnTV_Core's gh-pages branch.
         maven {
-            name = "OwnTV"
+            name = "OTTPrime"
             url = uri("https://ahxn00.github.io/OwnTV_Core/maven")
             content { includeGroup("tv.own.owntv") }
         }
@@ -47,7 +47,7 @@ dependencyResolutionManagement {
 // Set it in ~/.gradle/gradle.properties, never here:  owntv.corePath=E:/MEGA/CODE/AI/OwnTV_Core
 providers.gradleProperty("owntv.corePath").orNull?.takeIf { it.isNotBlank() }?.let { includeBuild(it) }
 
-rootProject.name = "OwnTV"
+rootProject.name = "OTTPrime"
 include(":app", ":vizo", ":mate")
 // Owner 9.12 (п.189): the Classic / Vizo / Mate screens live in clients/shells (library modules, no Shells-only build settings).
 project(":vizo").projectDir = rootDir.resolve("../shells/vizo")

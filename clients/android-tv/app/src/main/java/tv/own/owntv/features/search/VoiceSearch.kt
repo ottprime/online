@@ -7,7 +7,7 @@ import android.speech.RecognizerIntent
 
 /**
  * Voice search through the system's speech recogniser ([RecognizerIntent]). The recogniser app does the
- * listening, so OwnTV needs no microphone permission. Fire TV and many boxes ship no recogniser at all,
+ * listening, so OTTPrime needs no microphone permission. Fire TV and many boxes ship no recogniser at all,
  * so the microphone shows only where one answers the intent.
  */
 internal object VoiceSearch {

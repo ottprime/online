@@ -18,7 +18,7 @@ import java.io.File
  * `android.util.Base64`, both of which are stubs under `src/test`.
  *
  * The case that matters most here is [legacy json file still opens]: users upgrading from any
- * pre-4.2 release still have bare `owntv-backup.json` files, and restore has to keep accepting them.
+ * pre-4.2 release still have bare `ottprime-backup.json` files, and restore has to keep accepting them.
  */
 @RunWith(AndroidJUnit4::class)
 class BackupContainerTest {
@@ -117,7 +117,7 @@ class BackupContainerTest {
     @Test
     // No backticked/spaced name: minSdk 26 dexes below DEX 040, where spaces in method names are illegal.
     fun legacyJsonFileStillOpens() {
-        val file = write(json.toByteArray(), name = "owntv-backup.json")
+        val file = write(json.toByteArray(), name = "ottprime-backup.json")
 
         assertEquals(BackupContainer.Kind.LEGACY_JSON, BackupContainer.probe(file))
         val payload = BackupContainer.open(file)

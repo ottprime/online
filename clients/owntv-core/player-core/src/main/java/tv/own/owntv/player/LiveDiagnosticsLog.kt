@@ -13,14 +13,14 @@ import tv.own.owntv.core.player.PlayerBudget
 
 /**
  * Bounded ring buffer + rolling file for Live TV (ExoPlayer) playback diagnostics. A hang can happen at any
- * time, and this device's vendor PQ/AI logging floods logcat fast enough that OwnTV's own lines don't survive
+ * time, and this device's vendor PQ/AI logging floods logcat fast enough that OTTPrime's own lines don't survive
  * to a bugreport — so this keeps its own bounded record independent of Logcat.
  *
  * Enabled by default in debug builds, disabled by default in release. Callers must redact URLs/credentials
  * before passing text in — this class does not inspect or strip anything itself.
  */
 object LiveDiagnosticsLog {
-    const val TAG = "OwnTV-LivePreviewEngine"
+    const val TAG = "OTTPrime-LivePreviewEngine"
 
     @Volatile var enabled: Boolean = CoreBuildInfo.debug || CoreBuildInfo.diagnosticBuild
 

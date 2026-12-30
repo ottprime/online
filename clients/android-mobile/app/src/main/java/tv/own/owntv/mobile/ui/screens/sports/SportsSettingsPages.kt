@@ -417,7 +417,7 @@ fun SportsTeamsPage(vm: SportsSettingsViewModel = koinViewModel()) {
     }
 }
 
-/** Goal alerts on the phone: on/off, when OwnTV is closed, what about, for whom, the live score card. */
+/** Goal alerts on the phone: on/off, when OTTPrime is closed, what about, for whom, the live score card. */
 @Composable
 fun SportsAlertsPage(vm: SportsSettingsViewModel = koinViewModel()) {
     val c by vm.config.collectAsStateWithLifecycle()

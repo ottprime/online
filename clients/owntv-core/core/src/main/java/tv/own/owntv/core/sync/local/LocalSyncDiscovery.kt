@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 /**
- * An OwnTV device answering on the network right now.
+ * An OTTPrime device answering on the network right now.
  *
  * [deviceId] is its lasting identity, announced in the service record so a device already paired can
  * be recognised as such **before** anyone is asked for a PIN again. Blank when the far side is older
@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.callbackFlow
 data class DiscoveredDevice(val name: String, val address: String, val port: Int, val deviceId: String = "")
 
 /**
- * Finds the other OwnTV on the same Wi-Fi, and announces this one, over Android's own NSD (mDNS /
+ * Finds the other OTTPrime on the same Wi-Fi, and announces this one, over Android's own NSD (mDNS /
  * Bonjour) as `_owntv._tcp`.
  *
  * **Discovery is a convenience, never the only way in.** mDNS is blocked by AP isolation on guest

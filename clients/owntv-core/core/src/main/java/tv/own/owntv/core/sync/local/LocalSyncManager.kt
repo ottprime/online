@@ -64,13 +64,13 @@ sealed interface SyncFailure {
     /** The PIN was wrong, or the pairing was removed on the other device. */
     data object NotAuthorized : SyncFailure
 
-    /** It answered, but what came back was not an OwnTV backup. */
+    /** It answered, but what came back was not an OTTPrime backup. */
     data object BadPayload : SyncFailure
     data object Unknown : SyncFailure
 }
 
 /**
- * Local sync: two OwnTV devices on the same Wi-Fi exchanging their data directly, with no account,
+ * Local sync: two OTTPrime devices on the same Wi-Fi exchanging their data directly, with no account,
  * no cloud and no server of ours.
  *
  * It is deliberately thin, because nearly all of it already existed. The payload **is** a backup

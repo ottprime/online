@@ -136,6 +136,6 @@ class PlaybackEngines(
         }
 
         private const val MEMORY_POLL_MS = 5_000L
-        private const val TAG = "OwnTV-Memory"
+        private const val TAG = "OTTPrime-Memory"
     }
 }

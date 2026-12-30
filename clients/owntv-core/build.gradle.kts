@@ -1,4 +1,4 @@
-// Root build file for the OwnTV core library. Both modules are published together under one
+// Root build file for the OTTPrime core library. Both modules are published together under one
 // version — two artifacts that must be used as a pair should not have independent numbers, or the
 // apps end up on combinations nobody ever built.
 plugins {

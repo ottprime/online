@@ -110,7 +110,7 @@
         "entitlements": "apps/electron-backend/macos/entitlements.mac.plist",
         "entitlementsInherit": "apps/electron-backend/macos/entitlements.mac.inherit.plist",
         "notarize": false,
-        "icon": "apps/web/src/assets/icons/favicon.icns",
+        "icon": "apps/web/src/assets/icons/icon.png",
         "identity": "-"
     },
     "linux": {
@@ -251,7 +251,7 @@
             }
         ],
         "artifactName": "OTTPrime-Desktop-${version}-win-${arch}.${ext}",
-        "icon": "apps/web/src/assets/icons/favicon.ico",
+        "icon": "apps/web/src/assets/icons/icon.png",
         "signAndEditExecutable": true,
         "legalTrademarks": "© OTTPrime",
         "extraFiles": [
@@ -271,10 +271,6 @@
         "createStartMenuShortcut": true,
         "include": "build-resources/installer.nsh",
         "uninstallDisplayName": "OTTPrime",
-        "installerIcon": "apps/web/src/assets/icons/favicon.ico",
-        "uninstallerIcon": "apps/web/src/assets/icons/favicon.ico",
-        "installerHeader": "apps/web/src/assets/icons/installer-header.bmp",
-        "installerSidebar": "apps/web/src/assets/icons/installer-sidebar.bmp",
         "installerLanguages": [
             "ru_RU",
             "en_US"
@@ -284,7 +280,7 @@
     "dmg": {
         "artifactName": "OTTPrime-Desktop-${version}-mac-${arch}.${ext}",
         "background": "apps/web/src/assets/icons/dmg-background.png",
-        "icon": "apps/web/src/assets/icons/favicon.icns",
+        "icon": "apps/web/src/assets/icons/icon.png",
         "iconSize": 80,
         "window": {
             "width": 660,

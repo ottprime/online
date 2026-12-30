@@ -94,6 +94,6 @@ class SportsTeams(
     }
 
     private companion object {
-        const val TAG = "OwnTV-Sports"
+        const val TAG = "OTTPrime-Sports"
     }
 }

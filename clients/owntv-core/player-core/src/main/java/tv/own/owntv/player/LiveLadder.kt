@@ -136,7 +136,7 @@ class LiveLadder {
     fun deadlineAt(): Long? = deadlineAtMs
 
     /**
-     * Give the tune [byMs] more time, because the wait that just happened was one OwnTV asked for.
+     * Give the tune [byMs] more time, because the wait that just happened was one OTTPrime asked for.
      *
      * The case this exists for is a provider back-off: an HTTP 429 with a `Retry-After` is the panel
      * naming the second at which the channel frees up, and the engine is counting it down behind the

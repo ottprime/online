@@ -764,7 +764,7 @@ class OwnTVPlayer(
     // reused Surface all failed). That is the signature of two free-running clocks, i.e. no phase lock.
     // H.264 above 30 fps presenting at only 30 on mpv (each frame held two refreshes) was not frame timing:
     // opened without max-width/max-height, the Realtek AVC decoder fell back to a GPU-composited output.
-    // OwnTV's libmpv build passes them (as ExoPlayer does) and mpv presents 50/59.94 fps. A timed
+    // OTTPrime's libmpv build passes them (as ExoPlayer does) and mpv presents 50/59.94 fps. A timed
     // releaseOutputBuffer in the android VO was measured too and gave no gain, so the VO stays upstream's.
 
     /** True while the direct (decoder-to-surface) output is in use — zoom is skipped, the app draws subs. */
@@ -4235,10 +4235,10 @@ class OwnTVPlayer(
             ?.createWifiLock(
                 if (android.os.Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
                 else @Suppress("DEPRECATION") android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF,
-                "OwnTV:mpv",
+                "OTTPrime:mpv",
             )?.apply { setReferenceCounted(false) }?.also { wifiLock = it }
         val wake = wakeLock ?: (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)
-            ?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "OwnTV:mpv")
+            ?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "OTTPrime:mpv")
             ?.apply { setReferenceCounted(false) }?.also { wakeLock = it }
         runCatching { wifi?.acquire() }
         // Released on pause/stop/error/handover; the timeout is only a backstop against a lost release.

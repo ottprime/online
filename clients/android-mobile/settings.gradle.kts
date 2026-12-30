@@ -33,7 +33,7 @@ dependencyResolutionManagement {
         // (built from https://github.com/ahXN00/OwnTV_Core) and tv.own.owntv:libmpv, the mpv engine
         // (https://github.com/ahXN00/OwnTV_libmpv). Served from OwnTV_Core's gh-pages branch.
         maven {
-            name = "OwnTV"
+            name = "OTTPrime"
             url = uri("https://ahxn00.github.io/OwnTV_Core/maven")
             content { includeGroup("tv.own.owntv") }
         }

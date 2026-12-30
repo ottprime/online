@@ -91,7 +91,7 @@ fun SettingsLanguagePage(
             )
         }
 
-        // Owner 13.11: no «help translate» row (QR / OwnTV project link) in OTTPrime.
+        // Owner 13.11: no «help translate» row (QR / OTTPrime project link) in OTTPrime.
 
         settingsGroup(key = "languages") {
             if (showSystem) {

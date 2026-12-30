@@ -619,7 +619,7 @@ class TvHomeRepository(
             .build()
     }
 
-    /** The launcher is a named final renderer; resolve OwnTV-authored copy at publish time. */
+    /** The launcher is a named final renderer; resolve OTTPrime-authored copy at publish time. */
     private fun renderContext(): Context = AppLocale.wrap(context, localeStore.currentTag.value)
 
     private fun safeMillisToInt(value: Long): Int = value.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
