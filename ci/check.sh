@@ -12,6 +12,7 @@ tv|mobile)
   cd "clients/android-$1"
   bash gradlew --no-daemon --max-workers=3 "-Powntv.corePath=$PWD/../owntv-core" :app:assembleStandardDebug
   find app/build/outputs -name '*.apk' -size +1M | grep .
+  if [[ "$1" == tv ]]; then (cd ../.. && python3 ci/verify_unified.py tv); fi
   ;;
 star)
   sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
@@ -49,12 +50,7 @@ desktop|windows|mac|macintel|navi)
     
     cd navi/android
     bash gradlew --no-daemon :backend:backendTests :app:assembleDebug
-    apk=app/build/outputs/apk/debug/app-debug.apk
-    test -s "$apk"
-    unzip -Z1 "$apk" > "$RUNNER_TEMP/navi-files.txt"
-    grep -Fx assets/www/index.html "$RUNNER_TEMP/navi-files.txt"
-    grep -Fx assets/extension/manifest.json "$RUNNER_TEMP/navi-files.txt"
-    grep -Fx assets/extension/player.html "$RUNNER_TEMP/navi-files.txt"
+    (cd ../.. && python3 ci/verify_unified.py navi)
   else
     pnpm nx build electron-backend --configuration=production --skip-nx-cache
     case "$1" in

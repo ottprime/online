@@ -155,7 +155,7 @@ fun VizoHome(
                             item(VizoAction.RADIO, R.string.vizo_radio, VizoIcon.RADIO),
                             item(VizoAction.SPORTS, R.string.vizo_sport, VizoIcon.SPORT),
                             item(VizoAction.DOWNLOADS, R.string.vizo_downloads, VizoIcon.DOWNLOAD),
-                            item(VizoAction.REMOTE, R.string.vizo_remote, VizoIcon.REMOTE),
+                            if (!television && rememberRemoteAvailable()) item(VizoAction.REMOTE, R.string.vizo_remote, VizoIcon.REMOTE) else null,
                             item(VizoAction.SYNC, R.string.vizo_sync, VizoIcon.SYNC),
                         )
                     }

@@ -154,7 +154,7 @@ fun MoreScreen(
                 StageGroupLabel(stringResource(R.string.more_group_your_things))
                 MoreItem(R.string.content_category_favorites, MobileIcons.FavoriteBorder, favorites.total.toString()) { onOpenLeaf(MoreLeaf.FAVORITES) }
                 MoreItem(R.string.content_category_history, MobileIcons.History, history.total.toString()) { onOpenLeaf(MoreLeaf.HISTORY) }
-                StageMenuItem(label = stringResource(tv.own.owntv.core.R.string.remote_title), onClick = { onOpenLeaf(MoreLeaf.REMOTE) }, icon = MobileIcons.Tv, height = 48.dp, chevron = true)
+                if (app.ottprime.shells.vizo.rememberRemoteAvailable()) StageMenuItem(label = stringResource(tv.own.owntv.core.R.string.remote_title), onClick = { onOpenLeaf(MoreLeaf.REMOTE) }, icon = MobileIcons.Tv, height = 48.dp, chevron = true)
                 StageGroupLabel(stringResource(R.string.more_group_quick_actions))
                 // Owner 13.12 23:31 (п.205, parity with the TV): the theme next to the quick switches.
                 val shellModes = app.ottprime.shells.vizo.LocalShellModes.current

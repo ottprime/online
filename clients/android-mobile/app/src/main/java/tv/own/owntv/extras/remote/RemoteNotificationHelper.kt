@@ -16,6 +16,7 @@ import tv.own.owntv.mobile.MainActivity
 
 class RemoteActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (!app.ottprime.shells.vizo.remoteAvailable(context)) return
         val action = intent.action ?: return
         val remoteClient = RemoteClient(context.getSharedPreferences("remote_certificate_pins", Context.MODE_PRIVATE))
         val prefs = context.getSharedPreferences("mobile_remote_prefs", Context.MODE_PRIVATE)

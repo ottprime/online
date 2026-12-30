@@ -104,6 +104,10 @@ for folder in [phone,tv]:
  application=doc.find('application')
  if folder==phone:
   application.attrib.clear()
+  # A phone-only library must not remove TV permissions supplied by the host.
+  for perm in doc.findall('uses-permission'):
+   if perm.get(a+'name','').startswith('com.android.providers.tv.permission.'):
+    doc.getroot().remove(perm)
   for entry in list(application):
    if entry.tag=='provider' and entry.get(a+'name')=='androidx.startup.InitializationProvider':
     application.remove(entry)

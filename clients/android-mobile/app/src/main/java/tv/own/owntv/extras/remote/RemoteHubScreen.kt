@@ -16,6 +16,10 @@ import tv.own.owntv.mobile.ui.stage.stageBackground
  */
 @Composable
 fun RemoteHubScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    if (!app.ottprime.shells.vizo.rememberRemoteAvailable()) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack() }
+        return
+    }
     var showSpeedUp by rememberSaveable { mutableStateOf(false) }
     var screenHost by rememberSaveable { mutableStateOf<String?>(null) }
     var showScreen by rememberSaveable { mutableStateOf(false) }

@@ -211,7 +211,7 @@ fun ProfileGate(
         } else {
             (if (resumeProfile != null) listOf("continue") else emptyList()) +
                 (if (accountService != null) listOf("account") else emptyList()) + mainProfiles + (if (accountService == null) listOf("add") else emptyList()) + (if (guestMissing) listOf("guest") else emptyList()) + (if (TV_OPTIMIZER_READY) listOf("tv_optimizer") else emptyList()) +
-                listOf("remote", ShellSettingsTile)
+                (if (app.ottprime.shells.vizo.rememberRemoteAvailable()) listOf("remote", ShellSettingsTile) else listOf(ShellSettingsTile))
         }
         tiles.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().padding(bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
