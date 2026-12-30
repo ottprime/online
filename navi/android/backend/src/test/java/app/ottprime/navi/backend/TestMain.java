@@ -56,6 +56,7 @@ public final class TestMain {
             }
         }
         System.out.println(passed + " passed, " + failures.size() + " failed");
+        if (passed == 0 && failures.isEmpty()) throw new AssertionError("No backend tests executed");
         if (!failures.isEmpty()) {
             for (String failure : failures) System.out.println("  - " + failure);
             System.exit(1);

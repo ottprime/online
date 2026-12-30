@@ -43,14 +43,23 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    sourceSets.getByName("main") {
-        kotlin.srcDir("src/radio/java")
-        kotlin.srcDir("../../radio-shared/src/main/java")
-        res.srcDir("src/radio/res")
-    }
 }
 '''+deps)
-src='app/src/main/java/tv/own/owntv'
+# AGP's library source-set bridge cannot cast the Kotlin DSL receiver.
+# Stage only the radio sources in the standard layout of this disposable checkout.
+import shutil
+for source,kind in [(phone/'app/src/radio/java','java'),(Path('clients/radio-shared/src/main/java'),'java'),(phone/'app/src/radio/res','res')]:
+ for original in source.rglob('*'):
+  if not original.is_file():continue
+  dest=phone/'app/src/main'/kind/original.relative_to(source)
+  if dest.exists():
+   if dest.read_bytes()==original.read_bytes():continue
+   if kind=='res' and dest.parent.name.startswith('values'):
+    dest=dest.with_name('radio_'+dest.name)
+   else:raise ValueError(f'Radio source conflict: {dest}')
+  dest.parent.mkdir(parents=True,exist_ok=True)
+  shutil.copyfile(original,dest)
+src='app/src/main/java/tv/own/owntv' 
 app=phone/src/'mobile/OwnTVMobileApp.kt'
 edit(app,'class OwnTVMobileApp :','open class OwnTVMobileApp :')
 edit(app,'super.onCreate()','super.onCreate()\n        if (!DeviceRoute.mobile(this)) return')

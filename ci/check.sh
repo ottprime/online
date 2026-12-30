@@ -48,7 +48,7 @@ desktop|windows|mac|macintel|navi)
     cp ci/ModePicker.java navi/android/app/src/main/java/app/ottprime/navi/ui/
     
     cd navi/android
-    bash gradlew --no-daemon :backend:check :app:assembleDebug
+    bash gradlew --no-daemon :backend:backendTests :app:assembleDebug
     apk=app/build/outputs/apk/debug/app-debug.apk
     test -s "$apk"
     unzip -Z1 "$apk" > "$RUNNER_TEMP/navi-files.txt"
