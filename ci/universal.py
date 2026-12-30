@@ -151,3 +151,8 @@ open class EntryMainActivity : Activity() {
 }
 ''' + ''.join('class '+node.get(a+'name')[1:]+' : EntryMainActivity()\n' for node in application.findall('activity') if node.get(a+'name','').startswith('.EntryMainActivity') and node.get(a+'name')!='.EntryMainActivity'))
 
+
+# Never offer either standalone APK to the combined debug installation.
+edit(app,'CoreBuildInfo.releaseAssetMarker = "OTTPrime-Mobile"','CoreBuildInfo.releaseAssetMarker = "OTTPrime-Player"')
+edit(tv/src/'OwnTVApp.kt','tv.own.owntv.core.CoreBuildInfo.selfUpdate = BuildConfig.SELF_UPDATE','tv.own.owntv.core.CoreBuildInfo.selfUpdate = BuildConfig.SELF_UPDATE && !BuildConfig.DEBUG')
+edit(tv/src/'features/autostart/AutoStartReceiver.kt','val trigger = when (intent.action)', 'if (tv.own.owntv.mobile.DeviceRoute.mobile(context)) return\n        val trigger = when (intent.action)')
