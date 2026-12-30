@@ -42,10 +42,18 @@ desktop|windows|mac|macintel|navi)
     node navi/scripts/prepare-www.mjs desktop/dist/apps/web navi/android/app/src/main/assets/www
     node navi/scripts/bundle-account.mjs
     test -s navi/android/app/src/main/assets/www/index.html
-    sdkmanager 'platforms;android-36' 'ndk;28.2.13676358'
+    sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358'
+    python3 ci/navi_unified.py
+    cp ci/ModePicker.java navi/android/app/src/main/java/app/ottprime/navi/ui/
+    
     cd navi/android
     bash gradlew --no-daemon :backend:check :app:assembleDebug
-    test -s app/build/outputs/apk/debug/app-debug.apk
+    apk=app/build/outputs/apk/debug/app-debug.apk
+    test -s "$apk"
+    unzip -Z1 "$apk" > "$RUNNER_TEMP/navi-files.txt"
+    grep -Fx assets/www/index.html "$RUNNER_TEMP/navi-files.txt"
+    grep -Fx assets/extension/manifest.json "$RUNNER_TEMP/navi-files.txt"
+    grep -Fx assets/extension/player.html "$RUNNER_TEMP/navi-files.txt"
   else
     pnpm nx build electron-backend --configuration=production --skip-nx-cache
     case "$1" in

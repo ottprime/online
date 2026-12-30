@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#03091b"><title>OTTPrime — варианты главной</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7faff;background:#03091b;font:16px/1.5 "Segoe UI",Arial,sans-serif;--sun:#ffbf32;--ice:#afdaff}button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:none;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:5px}button:hover,a:hover{color:var(--sun)}.choose{background:#101a31;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px;font-size:14px}.choose span{margin-right:18px;color:#aab8cf}.choose button{border-radius:8px;padding:7px 16px}.choose [aria-pressed=true]{color:white;background:#315885;box-shadow:inset 0 0 0 1px #6891bd}
+main{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 52px);display:flex;flex-direction:column;padding:0 clamp(25px,6.6vw,140px)}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-3}header,nav,footer,.actions,.side,.rail,.ctrl{display:flex;align-items:center}header,footer{justify-content:space-between}header{height:110px;gap:30px}nav{gap:clamp(18px,3vw,54px);font-weight:550}nav button{padding:10px 0;color:#dae6fa;white-space:nowrap}nav button[aria-pressed=true]{color:#fff;box-shadow:0 2px var(--sun)}.logo{width:128px;height:83px;position:relative;flex:none}.logo img{position:absolute;width:170%;left:-45%;top:-19%;clip-path:polygon(25% 80%,26% 40%,30% 31%,49% 29%,52% 17%,78% 12%,82% 17%,86% 30%,86% 67%,82% 73%,29% 83%)}.side,.actions{gap:22px}.enter{padding:10px 22px;border:1px solid #badeff66;border-radius:32px}.content{position:relative;flex:1;display:grid;align-content:center;min-height:505px;padding:64px 0 80px}.copy{width:min(51vw,760px)}h1{font:700 clamp(60px,6.55vw,132px)/.99 Arial,sans-serif;letter-spacing:-.061em;text-wrap:balance;margin:0 0 26px}p{color:#d2e0f6;max-width:455px;font-size:clamp(17px,1.35vw,22px);margin:0 0 34px;text-wrap:pretty}.actions{flex-wrap:wrap}.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:16px 25px;border-radius:14px;font-weight:650}.primary{background:var(--sun);color:#07112a;box-shadow:0 7px 42px #f4ad0821}.primary:hover{color:#041127;background:#ffda78}.secondary{padding-inline:6px}.actions svg,.side svg{width:20px;height:20px}footer{min-height:88px;border-top:1px solid #bcdbff38;gap:20px;color:#c1d0e7;font-size:14px}footer div{display:flex;gap:22px;align-items:center}.rail{gap:14px}.rail button{font-size:21px;width:42px;height:42px;border-radius:50%;border:1px solid #bed8ff55}.ctrl{gap:10px}.ctrl i{height:3px;border-radius:8px;width:18px;background:#a5c4ff55}.ctrl i.on{background:var(--sun);width:38px}.dial{display:none}.rise .copy{margin:0 auto;width:100%;text-align:center}.rise .copy p{margin-inline:auto;max-width:555px}.rise h1{font-size:clamp(60px,7vw,128px)}.rise h1 br{display:none}.rise .actions{justify-content:center}.rise .content{padding-bottom:17vh}.rise .primary{border-radius:40px}.rise .secondary{border-radius:40px;border:1px solid #cee6ff55;padding-inline:24px;background:#06143488}.freq .dial{display:flex;position:absolute;right:4%;top:50%;transform:translateY(-50%);width:32vw;height:32vw;align-items:center;justify-content:center;flex-direction:column;gap:10px}.dial strong{font:700 clamp(20px,3.8vw,85px) Arial;letter-spacing:-.055em}.dial span{color:var(--ice);font-size:15px}.freq .primary{border-radius:3px}.freq h1{font-size:clamp(58px,6.1vw,110px)}.freq .content{padding-bottom:35px}.freq .logo{filter:drop-shadow(0 0 24px #1379bd66)}dialog{width:min(460px,90vw);border:1px solid #6983ae66;background:#0b1933;color:white;padding:32px;border-radius:24px}dialog::backdrop{background:#010719bf;backdrop-filter:blur(8px)}dialog h2{margin-top:0;font-size:30px;letter-spacing:-1px}dialog p{font-size:17px}dialog button{width:100%}.refresh{animation:appear .38s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(7px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:940px){.side .download{display:none}header{gap:14px}nav{font-size:15px;gap:17px}.copy{width:58vw}.actions{gap:14px}.primary{padding:15px 19px}main{padding:0 5vw}.freq .dial{right:1%}}
+@media(max-width:720px){.choose span{display:none}.choose{gap:0}.choose button{font-size:13px;padding:7px 12px}main{padding:0 6vw}header{height:136px;display:grid;grid-template-columns:1fr auto;grid-template-rows:81px 42px;gap:0}.logo{width:99px;height:63px}.side{grid-row:1;grid-column:2}.enter{padding:8px 18px;font-size:14px}nav{grid-column:1/3;justify-content:space-between;gap:6px;font-size:14px}.content,.freq .content{min-height:610px;padding:230px 0 44px;align-content:end}.copy,.rise .copy{width:100%}h1,.rise h1,.freq h1{font-size:clamp(43px,11.7vw,77px);margin-bottom:20px}.rise h1 br{display:block}.rise .content{padding:60px 0 220px;align-content:start}.rise .actions,.actions{gap:10px 16px;font-size:14px}.rise .secondary{padding:12px}.primary{padding:14px 16px}.freq .dial{top:116px;right:calc(50% - 105px);width:210px;height:210px}.dial strong{font-size:30px}.dial span{font-size:12px}p{font-size:16px;margin-bottom:22px;max-width:390px}footer{flex-wrap:wrap;gap:12px;padding:20px 0 24px;font-size:13px}footer div{gap:16px}.rail{gap:9px}.rail button{width:35px;height:35px}.ctrl{gap:4px}.ctrl i{width:8px}.ctrl i.on{width:16px}footer .legal{display:none}}
+</style></head>
+<body><div class="choose" aria-label="Варианты оформления"><span>Вариант сайта</span><button>Орбита</button><button>Горизонт</button><button>Частота</button></div>
+<main><canvas aria-hidden="true"></canvas>
+<header><button class="logo" aria-label="OTTPrime, главная"><img alt="OTTPrime" src="../star/brand/ottprime.png"></button>
+<nav aria-label="Разделы"><button>Плеер</button><button>Онлайн-ТВ</button><button>Радио</button><button>Камеры</button></nav>
+<div class="side"><button class="download">Скачать</button><button class="enter">Войти</button></div></header>
+<section class="content"><div class="copy" aria-live="polite"><h1></h1><p></p><div class="actions"><button class="primary"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></svg><span></span></button><button class="secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Приложения</button></div></div><div class="dial"><strong></strong><span>OTTPrime</span></div></section>
+<footer><div><a href="https://t.me/ottprime" target="_blank" rel="noopener">Telegram</a><a href="https://vk.ru/ottprime" target="_blank" rel="noopener">ВКонтакте</a><button class="legal">О плеере</button></div><div class="rail"><button aria-label="Предыдущий раздел">‹</button><div class="ctrl"><i></i><i></i><i></i><i></i></div><button aria-label="Следующий раздел">›</button></div></footer></main>
+<dialog><h2></h2><p></p><button class="primary">Понятно</button></dialog>
+<script>
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],cv=$('canvas'),ctx=cv.getContext('2d'),tau=Math.PI*2
+let view=0,tab=0
+const pages=[
+['Ваш эфир<br> на орбите','Начните смотреть на телевизоре и продолжайте на телефоне. Избранное и история сохраняются в вашем профиле.','Открыть плеер','Плеер'],
+['Что сейчас<br> в эфире?','Откройте программу передач, выберите канал или вернитесь к началу передачи, если доступен архив.','Смотреть ТВ','ТВ'],
+['Настройтесь<br> на музыку','Выбирайте радиостанции по жанру, стране или настроению. Сохраняйте любимые в один список.','Открыть радио','Радио'],
+['Мир в прямом<br> эфире','Загляните на городские площади, к морю или в горы через открытые веб-камеры.','Выбрать камеру','Камеры']]
+function paint(){
+ const W=cv.clientWidth,H=cv.clientHeight,m=W<=720,d=Math.min(devicePixelRatio,1.6),c=ctx
+ if(!W||!H)return
+ cv.width=W*d;cv.height=H*d;c.scale(d,d)
+ let seed=3784;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function glow(x,y,r,colors){let g=c.createRadialGradient(x,y,0,x,y,r);colors.forEach(([a,b])=>g.addColorStop(a,b));c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+ function dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=col;c.fill()}
+ const X=m?W*.5:W*.774,Y=m?252:H*.49,R=m?109:Math.min(W*.209,H*.351)
+ c.fillStyle='#03091b';c.fillRect(0,0,W,H)
+ glow(X,Y,W*.76,[[0,'#1c518f'],[.46,'#0c2857'],[1,'#03091b00']])
+ for(let i=0;i<W*H/470;i++){let x=rand()*W,y=rand()*H,r=rand()**5;dot(x,y,.23+r*.96,'rgba(215,237,255,'+(.14+rand()*.65)+')');if(r>.976)glow(x,y,6,[[0,'#c7e6ff88'],[1,'#84cbff00']])}
+ if(view===2){
+ c.save();c.translate(X,Y);let r=m?100:Math.min(W*.195,H*.32)
+ glow(0,0,r*1.4,[[0,'#030a22'],[.62,'#030e2f'],[.72,'#114781'],[1,'#1b69d000']])
+ for(let i=0;i<180;i++){let a=tau*i/180,z=.72+rand()*.19+.065*Math.sin(a*7),t=i%15===0;c.strokeStyle=i===tab*45?'#ffbf32':t?'#fff':'#86cdfaaa';c.lineWidth=t?3:1.1;c.beginPath();c.moveTo(Math.sin(a)*r*.69,-Math.cos(a)*r*.69);c.lineTo(Math.sin(a)*r*z,-Math.cos(a)*r*z);c.stroke()}
+ for(let k of [.6,1,1.09]){c.strokeStyle='#8fd5ff55';c.beginPath();c.arc(0,0,k*r,0,tau);c.stroke()}
+ let a=tab*tau/4;dot(r*Math.sin(a),-r*Math.cos(a),6,'#ffbf32');c.restore();return}
+ let rise=view===1,r=rise?Math.max(W*1.08,740):R,x=rise?W/2:X,y=rise?H-(m?185:H*.22)+r:Y
+ function ring(front){c.save();c.translate(x,y);c.rotate(-.43);c.strokeStyle='#badfff77';c.lineWidth=1;c.beginPath();c.ellipse(0,0,r*1.6,r*.43,0,front?0:Math.PI,front?Math.PI:tau);c.stroke();if(front){let a=.46+tab*.69;let u=r*1.6*Math.cos(a),v=r*.43*Math.sin(a);glow(u,v,24,[[0,'#ffc451'],[1,'#ffad1600']]);dot(u,v,4,'#ffcf64')}c.restore()}
+ if(!rise)ring(false)
+ glow(x,y,r+(rise?150:r*.37),[[0,'#4289f5'],[r/(r+(rise?150:r*.37)),'#63beff'],[1,'#004bec00']])
+ c.save();c.beginPath();c.arc(x,y,r,0,tau);c.clip()
+ c.fillStyle='#061331';c.fillRect(0,0,W,H)
+ let g=c.createRadialGradient(x-r*.32,y-r*.35,0,x-r*.32,y-r*.35,r*1.35);['#8ad6ff','#368cca','#194985','#0a1a42','#02071e'].forEach((col,i)=>g.addColorStop(i/4,col));c.fillStyle=g;c.fillRect(0,0,W,H)
+ c.save();c.translate(x,y);c.rotate(rise?0:-.35)
+ for(let i=0;i<1750;i++){let v=rise?-r+rand()*H*.35:(rand()*2-1)*r,a=rand();c.beginPath();c.moveTo(-r,v);for(let j=-1;j<=1.05;j+=.045)c.lineTo(j*r,v+r*(.085*(1-j*j)+.01*Math.sin(j*12+v*.08)+.005*Math.sin(j*28+v*.03)+rand()*.004));c.strokeStyle=i%3?'rgba(181,231,255,'+a*.14+')':'rgba(2,25,76,'+a*.28+')';c.lineWidth=.25+rand()*1.7;c.stroke()}c.restore()
+ glow(x+r*.51,y+r*.48,r*1.47,[[0,'#01051aff'],[.56,'#020720ee'],[.87,'#03123655'],[1,'#05285400']])
+ if(rise){let shade=c.createLinearGradient(0,y-r,0,H);shade.addColorStop(0,'#0a285b88');shade.addColorStop(.8,'#02081aff');c.fillStyle=shade;c.fillRect(0,0,W,H)}
+ c.restore()
+ const a=rise?-Math.PI/2:-2.28,u=x+r*Math.cos(a),v=y+r*Math.sin(a)
+ glow(u,v,rise?135:r*.37,[[0,'#fff'],[.08,'#fff1c7'],[.28,'#ffb65185'],[1,'#ffaf3900']])
+ if(!rise)ring(true)
+}
+function select(i){tab=(i+4)%4;let [title,desc,action,label]=pages[tab];if(view===1&&tab===0){title='Один профиль.<br> Все экраны.';action='Выбрать устройство'}
+ $('h1').innerHTML=title;$('.copy p').textContent=desc;$('.actions span').textContent=action;$('.dial strong').textContent=label
+ all('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===tab));all('.ctrl i').forEach((b,k)=>b.className=k===tab?'on':'')
+ const box=$('.copy');box.classList.remove('refresh');void box.offsetWidth;box.classList.add('refresh');paint()}
+function change(i){view=i;$('main').className=['orbit','rise','freq'][i];all('.choose button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));select(i===2?2:0)}
+all('.choose button').forEach((b,k)=>b.onclick=()=>change(k));all('nav button').forEach((b,k)=>b.onclick=()=>select(k));all('.rail button').forEach((b,k)=>b.onclick=()=>select(tab+(k?1:-1)));$('.logo').onclick=()=>select(0)
+function info(title,desc){$('dialog h2').textContent=title;$('dialog p').textContent=desc;$('dialog').showModal()}
+$('dialog button').onclick=()=>$('dialog').close()
+$('.secondary').onclick=$('.download').onclick=()=>info('Приложения OTTPrime','Android TV, Android, Windows и macOS. На iPhone и iPad сайт можно будет добавить на экран «Домой». Загрузки появятся после проверки сборок.')
+$('.enter').onclick=()=>info('Войти в OTTPrime','Веб-плеер и каталог каналов будут доступны после входа. В этом макете регистрация отключена.')
+$('.actions .primary').onclick=()=>view===1&&!tab?$('.download').click():tab<2?$('.enter').click():info(pages[tab][3],'Это предварительный просмотр оформления. Каталог ещё не подключён.')
+$('.legal').onclick=()=>info('OTTPrime','Плеер для ваших источников. В гостевом профиле приложения можно использовать свой плейлист. Каталог OTTPrime будет доступен после регистрации.')
+let timer;new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(paint,90)}).observe($('main'));change(Number(location.hash.slice(1))%3||0)
+</script></body></html>
