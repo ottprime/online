@@ -19,6 +19,8 @@ with (nav/'settings.gradle').open('a') as f:f.write("\ninclude ':star'\nproject(
 edit(nav/'build.gradle',"version '8.9.1' apply false","version '9.5.1' apply false\n    id 'com.android.library' version '9.5.1' apply false")
 with (nav/'gradle.properties').open('a') as f:f.write('\nandroid.newDsl=false\nandroid.builtInKotlin=false\n')
 app=nav/'app/build.gradle'
+for folder in ('java','jniLibs','assets'):
+ edit(app,"ffmpegOutput.map { it.dir('"+folder+"') }","ffmpegOutput.get().dir('"+folder+"').asFile")
 edit(app,'compileSdk 36','compileSdk { version = release(37) { minorApiLevel = 2 } }')
 edit(app,"applicationId 'app.ottprime.navi'","applicationId 'app.ottprime.navi'\n        missingDimensionStrategy 'form', 'mobile'")
 edit(app,"implementation project(':backend')","implementation project(':backend')\n    implementation project(':star')")
