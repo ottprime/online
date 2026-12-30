@@ -420,6 +420,7 @@
 1	technical	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	com.google.android.webview
 1	technical	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	com.google.mainline.
 1	protocol	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	com.ottprime.
+1	protocol	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	app.ottprime.
 1	technical	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	dlna
 1	technical	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	firmware
 1	technical	app/src/main/java/tv/own/owntv/extras/tvoptimizer/OptimizerSafety.kt	fota

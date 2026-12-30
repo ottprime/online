@@ -51,7 +51,7 @@ class TvOptimizerTest {
     }
 
     @Test fun `core apps, Home, keyboard and our launcher are protected`() {
-        for (name in listOf("android", "com.android.settings", "com.google.android.gms", "com.android.vending", "app.ottprime.tv",
+        for (name in listOf("android", "com.android.settings", "com.google.android.gms", "com.android.vending", "app.ottprime.tv", "app.ottprime.player", "app.ottprime.navi", "app.ottprime.radio",
             "com.vendor.launcher", "com.google.android.tv.remote.service", "com.google.android.tungsten.setupwraith",
             "com.android.providers.tv", "com.vendor.bluetoothremote", "com.vendor.wifi.helper", OptimizerSafety.OUR_LAUNCHER)) {
             assertTrue(name, OptimizerSafety.isProtected(name))

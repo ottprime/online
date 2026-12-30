@@ -48,6 +48,7 @@ object OptimizerSafety {
         "com.android.tethering",
         "com.google.mainline.",
         "com.ottprime.",
+        "app.ottprime.",
     )
     private val NEVER_WORDS = listOf(
         "launcher", "systemui", "inputmethod", "keyboard", "leanbackime", "setupwizard", "setupwraith",
