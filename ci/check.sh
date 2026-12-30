@@ -8,6 +8,7 @@ esac
 case "$1" in
 tv|mobile)
   sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+  if [[ "$1" == tv ]]; then python3 ci/universal.py; fi
   cd "clients/android-$1"
   bash gradlew --no-daemon --max-workers=3 "-Powntv.corePath=$PWD/../owntv-core" :app:assembleStandardDebug
   find app/build/outputs -name '*.apk' -size +1M | grep .
