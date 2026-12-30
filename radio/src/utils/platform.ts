@@ -47,7 +47,7 @@ export const FEATURES = {
 };
 
 /** Откуда брать свежие content.json / catalog.json: в приложении — с сайта (чтобы обновлялись без новой версии приложения) */
-export const DATA_BASE = isNativeApp ? 'https://ottprime.invalid/OTTPrime-Radio/' : './';
+export const DATA_BASE = isNativeApp ? 'https://ottprime.pages.dev/radio/' : './';
 
 /** iPhone/iPad: сайт не может менять громкость (её меняют только боковые кнопки) — ползунок в плеере прячем */
 export const CAN_SET_VOLUME: boolean = (() => {

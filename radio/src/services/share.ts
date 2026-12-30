@@ -29,7 +29,7 @@ const withPreview = (siteUrl: string, title: string, desc: string, img = '') => 
   return `${previewBase}/s?${q}`;
 };
 
-export const PUBLIC_SITE = 'https://ottprime.pages.dev/';
+export const PUBLIC_SITE = 'https://ottprime.pages.dev/radio/';
 
 // ---------- base64url для UTF-8 ----------
 const toB64 = (s: string) => {

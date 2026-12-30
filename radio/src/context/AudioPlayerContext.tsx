@@ -1364,7 +1364,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lockArt ||
         (currentStation.favicon && /^https:\/\//.test(currentStation.favicon)
           ? { src: currentStation.favicon, sizes: '512x512', type: 'image/png' }
-          : { src: 'https://ottprime.invalid/OTTPrime-Radio/icons/icon-512.png', sizes: '512x512', type: 'image/png' }),
+          : { src: 'https://ottprime.pages.dev/radio/icons/icon-512.png', sizes: '512x512', type: 'image/png' }),
       ],
     };
     const state = isPlaying ? 'playing' : 'paused';

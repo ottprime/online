@@ -5,7 +5,7 @@
  */
 import { isNativeApp, FEATURES } from '../utils/platform';
 
-const VERSION_URL = 'https://ottprime.invalid/OTTPrime-Radio/app/version.json';
+const VERSION_URL = 'https://ottprime.pages.dev/radio/app/version.json';
 const STATUS_KEY = 'OTTPrime_update_status';
 
 function saveStatus(text: string) {

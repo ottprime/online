@@ -190,7 +190,7 @@ function RadioApp() {
   // Прямые ссылки на разделы: #apps (из Телеграм-канала «Скачать приложение»)
   useEffect(() => {
     const h = window.location.hash;
-    if (h === '#apps' || h === '#webcams' || h === '#globe') {
+    if (h === '#tv' || h === '#apps' || h === '#webcams' || h === '#globe') {
       setCurrentTab(h.slice(1) as MainTab);
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }

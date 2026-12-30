@@ -25,6 +25,7 @@ radio)
   npm ci --no-audit --no-fund --ignore-scripts
   npm run build
   test -s dist/index.html
+  (cd dist && zip -qr "$RUNNER_TEMP/ottprime.zip" .)
   export JAVA_HOME="$JAVA_HOME_21_X64"
   export PATH="$JAVA_HOME/bin:$PATH"
   ./node_modules/.bin/cap add android

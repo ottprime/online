@@ -226,3 +226,6 @@ html.lite-mode [class*='blur-'] {
 html.lite-mode .animate-matrix-ticker {
   transform: none !important;
 }
+
+:root,html[data-theme],body[data-theme]{--accent:#329ada;--accent-hover:#2279ba;--accent-glow:#329ada44;--accent-subtle:#329ada20;--accent-border:#329ada65;--theme-gradient:linear-gradient(115deg,#1568aa,#319ede 60%,#ffbf35)}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

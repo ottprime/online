@@ -69,15 +69,6 @@ export const WebcamsView: React.FC<WebcamsViewProps> = ({ onOpenAdmin }) => {
 
   const playerRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-refresh snapshot every 15 seconds to simulate live camera feed without YouTube
-  useEffect(() => {
-    if (!autoRefreshActive) return;
-    const interval = setInterval(() => {
-      setRefreshKey(Date.now());
-    }, 15000);
-    return () => clearInterval(interval);
-  }, [autoRefreshActive]);
-
   // Load live weather for selected city
   useEffect(() => {
     let isMounted = true;
@@ -148,14 +139,14 @@ export const WebcamsView: React.FC<WebcamsViewProps> = ({ onOpenAdmin }) => {
             </span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-              ПРЯМОЙ ЭФИР
+              КАРТА КАМЕР
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Веб-камеры городов мира
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
-            Открытые веб-камеры городов, курортов и природы. Трансляция открывается на официальном сайте камеры —
+            Фотографии городов служат обложками. Нажмите на камеру, чтобы открыть трансляцию у источника. Трансляция открывается на официальном сайте камеры —
             а радио продолжает играть.
           </p>
         </div>

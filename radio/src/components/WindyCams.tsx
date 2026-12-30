@@ -55,7 +55,7 @@ export const WindyCams: React.FC = () => {
   const [open, setOpen] = useState<Cam | null>(null);
 
   useEffect(() => {
-    if (!settings.apiUrl) return;
+    
     let active = true;
     setEnabled(null);
     getMyCountry().then((cc) => {
@@ -72,7 +72,7 @@ export const WindyCams: React.FC = () => {
       const page = (off: number) => {
         const q = new URLSearchParams({ country, offset: String(off) });
         if (category) q.set('category', category);
-        return api<{ total: number; webcams: Cam[] }>(`/webcams?${q}`);
+        return api<{ total: number; webcams: Cam[] }>(`/webcams?${q}`,{base:"https://api.ottprime.workers.dev/v1"});
       };
       // Сразу 3 страницы (до 150 камер), чтобы список городов был полнее
       const offsets = offset ? [offset] : [0, 50, 100];
@@ -106,7 +106,7 @@ export const WindyCams: React.FC = () => {
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'));
   }, [cams]);
 
-  if (!settings.apiUrl || enabled === false) return null;
+  if (enabled === false) return null;
   const shown = cams.filter((c) => !hidden.has(c.countryCode) && (!city || c.city === city));
   const countries = COUNTRY_CODES.filter((c) => !hidden.has(c)).sort((a, b) => (ruNames?.of(a) || a).localeCompare(ruNames?.of(b) || b, 'ru'));
 

@@ -110,13 +110,13 @@ export const LiveTVView: React.FC = () => {
           country: ch.countryCode || '',
           categories: [ch.category],
           website: ch.officialSiteUrl || '',
-          logo: ch.logo || '',
+          logo: '',
           stream: ch.hlsStreamUrl!,
           quality: '',
           custom: true,
         }));
       const all = [...custom, ...c.tv].filter(tvChannelAllowed);
-      setChannels(all);
+      setChannels(all); if(!all.length) setTab('links');
       // Сначала показываем каналы страны пользователя, если они есть
       getMyCountry().then((mine) => {
         const hidden = hiddenCountrySet(settings, 'tv');
@@ -208,6 +208,7 @@ export const LiveTVView: React.FC = () => {
   return (
     <div className="flex flex-col gap-5 animate-fade-in">
       <div>
+        <a href="/?player" className="text-sm font-bold text-amber-300">Мои каналы в OTTPrime Web →</a>
         <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
           <Tv className="w-6 h-6 text-cyan-400" /> Телеканалы мира
         </h1>
@@ -309,7 +310,7 @@ export const LiveTVView: React.FC = () => {
             </div>
           ) : filtered.length === 0 ? (
             <p className="text-sm text-zinc-400">
-              {list.length ? 'По этим фильтрам каналов нет.' : 'Проверенный список каналов появится после первой ежедневной проверки. Пока смотрите «Официальные эфиры».'}
+              {list.length ? 'По этим фильтрам каналов нет.' : 'Откройте «Официальные эфиры» или перейдите в плеер со своим плейлистом.'}
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
