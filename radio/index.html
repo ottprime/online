@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e0924" />
+    <title>OTTPrime Radio — радио со всего мира</title>
+    <meta name="description" content="OTTPrime Radio — тысячи бесплатных радиостанций со всего мира: жанры, страны, подборки по настроению, избранное и таймер сна." />
+    <meta property="og:title" content="OTTPrime Radio — радио со всего мира" />
+    <meta property="og:description" content="Тысячи бесплатных радиостанций со всего мира по жанрам и странам." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ottprime.pages.dev/promo/ottprime-radio-banner.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Установка как приложение (Android / iPhone / iPad / ПК) -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="OTTPrime Radio" />
+    <!-- iPhone: тёмная заставка с логотипом при запуске с экрана «Домой» вместо белого экрана -->
+    <link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <!-- Тёмный фон сразу, ещё до загрузки стилей: никаких белых вспышек -->
+    <style>html,body{background:#0e0924;color:#f5f3ff}#boot-fallback{display:none}</style>
+    <script>
+      // Страховка от «белого экрана» (iPhone/Safari выгружает вкладку из памяти, а при возврате загрузка может зависнуть).
+      // Если через 10 с интерфейс так и не появился — показываем кнопку и один раз перезагружаем сами.
+      (function () {
+        var KEY = 'OTTPrime_boot_reload';
+        function empty() { var r = document.getElementById('root'); return !r || !r.firstChild; }
+        function rescue() {
+          if (!empty()) return;
+          var last = +sessionStorage.getItem(KEY) || 0;
+          if (Date.now() - last > 60000) { sessionStorage.setItem(KEY, String(Date.now())); location.reload(); return; }
+          var f = document.getElementById('boot-fallback'); if (f) f.style.display = 'flex';
+        }
+        setTimeout(rescue, 10000);
+        // Возврат на страницу из кэша браузера (bfcache) с пустым экраном
+        addEventListener('pageshow', function (e) { if (e.persisted && empty()) location.reload(); });
+        // Не загрузился кусок сайта после обновления (старая версия в памяти) — перезагружаем один раз
+        addEventListener('vite:preloadError', function (e) {
+          var last = +sessionStorage.getItem(KEY) || 0;
+          if (Date.now() - last > 60000) { e.preventDefault(); sessionStorage.setItem(KEY, String(Date.now())); location.reload(); }
+        });
+      })();
+    </script>
+  </head>
+  <body class="bg-[#0e0924] text-neutral-100 font-['Manrope_Variable',sans-serif] antialiased select-none selection:bg-cyan-500/30 selection:text-white overflow-x-hidden min-h-screen">
+    <!-- Сразу при открытии: тёмный экран с логотипом, пока грузится приложение (вместо пустого/белого). Убирается в main.tsx. -->
+    <div id="boot-splash" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0e0924">
+      <img src="logo.png" alt="" width="132" height="132" style="width:132px;height:132px;border-radius:30px" />
+    </div>
+    <div id="root"></div>
+    <div id="boot-fallback" style="position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+      <div style="font-size:18px;font-weight:700">OTTPrime Radio загружается дольше обычного</div>
+      <div style="font-size:14px;color:#a1a1aa">Проверьте интернет и нажмите кнопку</div>
+      <button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:14px;background:#6041d8;color:#0e0924;font-weight:800;font-size:15px">Перезагрузить</button>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

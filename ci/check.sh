@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "$1" in
+tv|mobile)
+  sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+  cd "clients/android-$1"
+  bash gradlew --no-daemon --max-workers=3 "-Powntv.corePath=$PWD/../owntv-core" :app:assembleStandardDebug
+  find app/build/outputs -name '*.apk' -size +1M | grep .
+  ;;
+star)
+  sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
+  cd star/android
+  bash gradlew --no-daemon :app:assembleMobileDebug
+  find app/build/outputs -name '*.apk' -size +1M | grep .
+  ;;
+radio)
+  cd radio
+  npm ci --no-audit --no-fund --ignore-scripts
+  npm run build
+  test -s dist/index.html
+  ;;
+desktop|windows|mac|macintel|navi)
+  npm install -g pnpm@10.33.0
+  cd desktop
+  pnpm install --frozen-lockfile --ignore-scripts
+  if [[ "$1" == navi ]]; then
+    pnpm nx build web --configuration=pwa --skip-nx-cache
+    cd ..
+    node navi/scripts/prepare-www.mjs desktop/dist/apps/web navi/android/app/src/main/assets/www
+    node navi/scripts/bundle-account.mjs
+    test -s navi/android/app/src/main/assets/www/index.html
+    sdkmanager 'platforms;android-36' 'ndk;28.2.13676358'
+    cd navi/android
+    bash gradlew --no-daemon :backend:check :app:assembleDebug
+    test -s app/build/outputs/apk/debug/app-debug.apk
+  else
+    pnpm nx build electron-backend --configuration=production --skip-nx-cache
+    case "$1" in
+      windows|macintel) arch=x64 ;;
+      mac) arch=arm64 ;;
+      desktop) exit 0 ;;
+    esac
+    pnpm nx build web --configuration=production --skip-nx-cache
+    echo "Target architecture for packaging: $arch"
+  fi
+  ;;
+extension|web)
+  cd star
+  node --check background.js
+  test -s player.html
+  node -e "const m=require('./manifest.json'); if(m.manifest_version!==3) process.exit(1); Object.values(m.icons).forEach(p=>require('fs').accessSync(p))"
+  node firefox/build.mjs
+  if [[ "$1" == extension ]]; then
+    zip -qr "$RUNNER_TEMP/ottprime.zip" . -x 'android/*' 'firefox/*' 'dist/*' 'tests/*' 'tools/*' '.*'
+    unzip -tq "$RUNNER_TEMP/ottprime.zip"
+  fi
+  ;;
+*) exit 2 ;;
+esac

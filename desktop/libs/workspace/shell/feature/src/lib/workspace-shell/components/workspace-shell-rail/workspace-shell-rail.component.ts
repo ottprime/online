@@ -1,0 +1,175 @@
+import {
+    ChangeDetectionStrategy,
+    Component,
+    Injector,
+    computed,
+    effect,
+    inject,
+    input,
+} from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import {
+    PortalRailLink,
+    PortalRailSection,
+} from '@ottprime/portal/shared/util';
+import {
+    PROFILE_SWITCHER,
+    type ServerConnectionState,
+    ServerStorageStatusService,
+} from '@ottprime/services';
+import {
+    PlaylistEpgToolsService,
+    SourceRemovalService,
+} from '@ottprime/playlist/shared/ui';
+import type { PlaylistMeta } from '@ottprime/shared/interfaces';
+import { DailySyncService } from './daily-sync.service';
+import { SourceScheduleService } from './source-schedule.service';
+import {
+    WorkspaceSyncDialogComponent,
+    type WorkspaceSyncDialogData,
+} from './workspace-sync-dialog.component';
+import {
+    StalkerSyncService,
+    type StalkerSyncTarget,
+} from './stalker-sync.service';
+import { WorkspaceShellRouteStateService } from '../../services/workspace-shell-route-state.service';
+import { WorkspaceShellRailLinksComponent } from '../workspace-shell-rail-links/workspace-shell-rail-links.component';
+
+@Component({
+    selector: 'app-workspace-shell-rail',
+    imports: [
+        MatIcon,
+        MatMenu,
+        MatMenuItem,
+        MatMenuTrigger,
+        MatTooltip,
+        RouterLink,
+        TranslatePipe,
+        WorkspaceShellRailLinksComponent,
+    ],
+    templateUrl: './workspace-shell-rail.component.html',
+    styleUrl: './workspace-shell-rail.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class WorkspaceShellRailComponent {
+    readonly isMacOS = input(false);
+    readonly workspaceLinks = input<PortalRailLink[]>([]);
+    readonly primaryContextLinks = input<PortalRailLink[]>([]);
+    readonly secondaryContextLinks = input<PortalRailLink[]>([]);
+    readonly selectedSection = input<
+        PortalRailSection | string | null | undefined
+    >(null);
+    readonly railProviderClass = input('rail-context-region');
+    readonly isSettingsRoute = input(false);
+
+    /** Self-hosted server storage: hidden while `inactive`. */
+    readonly serverState = inject(ServerStorageStatusService).state;
+    /** The household profile switcher; the app provides it, other hosts have none. */
+    readonly switcher = inject(PROFILE_SWITCHER);
+    readonly serverIcon = computed(() => SERVER_ICONS[this.serverState()]);
+    readonly serverLabelKey = computed(
+        () => SERVER_LABEL_KEYS[this.serverState()]
+    );
+
+    private readonly epgTools = inject(PlaylistEpgToolsService, {
+        optional: true,
+    });
+    private readonly routeState = inject(WorkspaceShellRouteStateService, {
+        optional: true,
+    });
+    private readonly activePlaylist = computed(
+        () => this.routeState?.activePlaylist() ?? null
+    );
+    /** The refresh menu appears while a source is open. */
+    readonly syncAvailable = computed(
+        () => !!this.epgTools && !!this.activePlaylist()
+    );
+    readonly canRefreshPlaylist = computed(
+        () => !!this.epgTools?.canRefreshPlaylist(this.activePlaylist())
+    );
+    readonly canClearEpg = computed(
+        () => !!this.epgTools?.canClearEpg(this.activePlaylist())
+    );
+    readonly canManageEpg = computed(
+        () => !!this.epgTools?.canManageEpg(this.activePlaylist())
+    );
+
+    /** OTTPrime Radio (desktop): the site's radio in its own window. */
+    readonly radioAvailable = true;
+
+    private readonly router = inject(Router);
+
+    openRadio(): void {
+        void this.router.navigate(['/workspace/radio']);
+    }
+
+    private readonly dialog = inject(MatDialog);
+    private readonly injector = inject(Injector);
+
+    constructor() {
+        effect(() => {
+            if (!this.activePlaylist()) return;
+            try {
+                this.injector
+                    .get(DailySyncService)
+                    .start(() => this.activePlaylist());
+            } catch {
+                /* the daily check is optional */
+            }
+            try {
+                this.injector
+                    .get(SourceScheduleService)
+                    .start(() => this.activePlaylist());
+            } catch {
+                /* so is the per-source schedule */
+            }
+        });
+    }
+
+    openSync(): void {
+        const playlist = this.activePlaylist();
+        if (!playlist) return;
+        const isStalker = !!playlist.macAddress;
+        this.dialog.open<WorkspaceSyncDialogComponent, WorkspaceSyncDialogData>(
+            WorkspaceSyncDialogComponent,
+            {
+                data: {
+                    playlist,
+                    isStalker,
+                    stalkerSync: (what) => this.syncStalker(playlist, what),
+                    stalkerGuide: () =>
+                        void this.injector
+                            .get(StalkerSyncService)
+                            .refreshGuide(playlist),
+                    deletePlaylist: () =>
+                        this.injector.get(SourceRemovalService).remove(playlist),
+                },
+                panelClass: 'ottprime-glass-dialog',
+                backdropClass: 'ottprime-glass-backdrop',
+            }
+        );
+    }
+
+    private syncStalker(playlist: PlaylistMeta, what: StalkerSyncTarget): void {
+        void this.injector.get(StalkerSyncService).sync(playlist, what);
+    }
+}
+
+const SERVER_ICONS: Record<ServerConnectionState, string> = {
+    inactive: 'dns',
+    online: 'dns',
+    offline: 'cloud_off',
+    unauthorized: 'lock',
+};
+
+const SERVER_LABEL_KEYS: Record<ServerConnectionState, string> = {
+    inactive: 'SERVER_STORAGE.STATUS_ONLINE',
+    online: 'SERVER_STORAGE.STATUS_ONLINE',
+    offline: 'SERVER_STORAGE.STATUS_OFFLINE',
+    unauthorized: 'SERVER_STORAGE.STATUS_UNAUTHORIZED',
+};

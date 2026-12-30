@@ -1,0 +1,10 @@
+{
+    "bundleName": "ottprime-renderer",
+    "enableBundleAnalysis": true,
+    "telemetry": false,
+    "gitService": "github",
+    "oidc": {
+        "useGitHubOIDC": true
+    },
+    "ignorePatterns": ["*.map"]
+}

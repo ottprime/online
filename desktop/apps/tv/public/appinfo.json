@@ -1,0 +1,13 @@
+{
+    "id": "com.ottprime.tv.prototype",
+    "version": "0.1.25",
+    "vendor": "OTTPrime",
+    "type": "web",
+    "main": "index.html",
+    "title": "OTTPrime TV",
+    "icon": "icon.png",
+    "largeIcon": "large-icon.png",
+    "resolution": "1920x1080",
+    "disableBackHistoryAPI": true,
+    "requiredACG": ["activity.operation", "network.query"]
+}

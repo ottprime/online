@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copyright (C) 2026 YAiPlayer authors. Original code, written for YAiPlayer. -->
+    <string name="light_mode_title">Light mode</string>
+    <string name="light_mode_description">Light mode switches off the animations, so the menus respond faster. Recommended on a weak TV box. Channel previews have their own switch next to it.</string>
+    <string name="light_mode_prompt_title">Enable light mode?</string>
+    <string name="light_mode_prompt_body">Menus will be faster on this device.</string>
+    <string name="light_mode_action_enable">Enable</string>
+    <string name="light_mode_action_not_now">Not now</string>
+    <!-- Translators: Option in the light-mode dialog that turns light mode off. -->
+    <string name="light_mode_action_disable">Turn off</string>
+</resources>

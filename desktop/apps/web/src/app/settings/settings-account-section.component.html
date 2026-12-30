@@ -1,0 +1,231 @@
+<section class="ottprime-acc" [class.ottprime-acc--compact]="compact()" data-setting-id="ottprime-account">
+    @if (!compact()) {
+        <header class="ottprime-acc__head setting-item__meta">
+            <h4>{{ 'SETTINGS.ACCOUNT.TITLE' | translate }}</h4>
+            <p>{{ 'SETTINGS.ACCOUNT.LEAD' | translate }}</p>
+        </header>
+    }
+
+    @if (savedRecovery(); as code) {
+        <!-- Recovery code: shown once after registration -->
+        <div class="ottprime-glass ottprime-glass--warn">
+            <div class="ottprime-glass__title">
+                <mat-icon>key</mat-icon>{{ 'SETTINGS.ACCOUNT.RECOVERY_TITLE' | translate }}
+            </div>
+            <p class="ottprime-acc__code">{{ code }}</p>
+            <p class="ottprime-acc__hint">{{ 'SETTINGS.ACCOUNT.RECOVERY_HINT' | translate }}</p>
+            <div class="ottprime-acc__row">
+                <button mat-stroked-button class="ottprime-btn" type="button" (click)="copyRecovery(code)">
+                    <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+                    {{ (copied() ? 'SETTINGS.ACCOUNT.COPIED' : 'SETTINGS.ACCOUNT.COPY') | translate }}
+                </button>
+                <button mat-flat-button class="ottprime-btn ottprime-btn--main" type="button" (click)="dismissRecovery()">
+                    {{ 'SETTINGS.ACCOUNT.SAVED' | translate }}
+                </button>
+            </div>
+        </div>
+    } @else if (status().pair; as pair) {
+        <!-- Sign-in by code / QR -->
+        <div class="ottprime-glass ottprime-acc__pair">
+            <img [src]="pair.qrDataUrl" alt="" width="168" height="168" />
+            <div>
+                <div class="ottprime-glass__title"><mat-icon>qr_code_2</mat-icon>{{ 'SETTINGS.ACCOUNT.PAIR' | translate }}</div>
+                <p class="ottprime-acc__code">{{ pair.code }}</p>
+                <p class="ottprime-acc__hint">{{ 'SETTINGS.ACCOUNT.PAIR_HELP' | translate }}</p>
+                <p class="ottprime-acc__wait">
+                    <mat-spinner diameter="16" />{{ 'SETTINGS.ACCOUNT.WAITING' | translate }}
+                </p>
+                <button mat-stroked-button class="ottprime-btn" type="button" (click)="cancelPair()">
+                    {{ 'SETTINGS.ACCOUNT.CANCEL' | translate }}
+                </button>
+            </div>
+        </div>
+    } @else if (status().phase === 'signedIn') {
+        <!-- Signed in -->
+        <div class="ottprime-glass ottprime-acc__me">
+            <div class="ottprime-acc__avatar">{{ (status().login || '?').slice(0, 1).toUpperCase() }}</div>
+            <div class="ottprime-acc__who">
+                <strong>{{ 'SETTINGS.ACCOUNT.SIGNED_IN' | translate: { login: status().login } }}</strong>
+                <span [class.ottprime-acc__bad]="status().lastSync?.ok === false">
+                    @if (syncing()) {
+                        <mat-spinner diameter="12" />{{ 'SETTINGS.ACCOUNT.SYNCING' | translate }}
+                    } @else {
+                        {{ lastSyncText() }}
+                    }
+                </span>
+            </div>
+            <div class="ottprime-acc__row ottprime-acc__row--end">
+                <button mat-stroked-button class="ottprime-btn" type="button" (click)="syncNow()" [disabled]="syncing()">
+                    <mat-icon>sync</mat-icon>{{ 'SETTINGS.ACCOUNT.SYNC_NOW' | translate }}
+                </button>
+                @if (!compact()) {
+                    <button mat-stroked-button class="ottprime-btn" type="button" (click)="reloadAll()" [disabled]="syncing()"
+                        [matTooltip]="'SETTINGS.ACCOUNT.RELOAD_HINT' | translate">
+                        <mat-icon>cloud_download</mat-icon>{{ 'SETTINGS.ACCOUNT.RELOAD' | translate }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Profiles: like the TV, each profile owns its sources -->
+        <div class="ottprime-glass">
+            <div class="ottprime-glass__title"><mat-icon>group</mat-icon>{{ 'SETTINGS.ACCOUNT.PROFILES' | translate }}</div>
+            <p class="ottprime-acc__hint">{{ 'SETTINGS.ACCOUNT.PROFILES_HINT' | translate }}</p>
+            <div class="ottprime-acc__profiles">
+                @for (profile of account.profiles(); track profile.id) {
+                    <div class="ottprime-profile" [class.ottprime-profile--active]="profile.id === account.activeProfileId()">
+                        <button type="button" class="ottprime-profile__pick" (click)="chooseProfile(profile.id)" [disabled]="busy()">
+                            <span class="ottprime-profile__avatar">{{ profile.name.slice(0, 1).toUpperCase() }}</span>
+                            <span class="ottprime-profile__name">{{ profile.name }}</span>
+                            <span class="ottprime-profile__meta">
+                                @if (profile.isMain) {
+                                    {{ 'SETTINGS.ACCOUNT.MAIN_PROFILE' | translate }} ·
+                                }
+                                {{ 'SETTINGS.ACCOUNT.SOURCES_COUNT' | translate: { n: account.sourceCount(profile.id) } }}
+                                @if (profile.shareSources) {
+                                    · {{ 'SETTINGS.ACCOUNT.PLUS_MAIN' | translate }}
+                                }
+                            </span>
+                            @if (profile.id === account.activeProfileId()) {
+                                <span class="ottprime-profile__badge"><mat-icon>check</mat-icon>{{ 'SETTINGS.ACCOUNT.ACTIVE' | translate }}</span>
+                            }
+                        </button>
+                        @if (!profile.isMain && !compact()) {
+                            <label class="ottprime-profile__share" [matTooltip]="'SETTINGS.ACCOUNT.SHARE_HINT' | translate">
+                                <input type="checkbox" [checked]="!!profile.shareSources" [disabled]="busy()"
+                                    (change)="toggleShare(profile.id, $any($event.target).checked)" />
+                                {{ 'SETTINGS.ACCOUNT.SHARE' | translate }}
+                            </label>
+                            <button mat-icon-button type="button" class="ottprime-profile__delete"
+                                [class.ottprime-profile__delete--armed]="confirmDelete() === profile.id"
+                                [matTooltip]="(confirmDelete() === profile.id ? 'SETTINGS.ACCOUNT.DELETE_CONFIRM' : 'SETTINGS.ACCOUNT.DELETE_PROFILE') | translate"
+                                (click)="deleteProfile(profile.id)" [disabled]="busy()">
+                                <mat-icon>{{ confirmDelete() === profile.id ? 'delete_forever' : 'delete' }}</mat-icon>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+            @if (confirmDelete(); as pending) {
+                <p class="ottprime-acc__warn">
+                    {{ 'SETTINGS.ACCOUNT.DELETE_WARNING' | translate: { name: profileName(pending) } }}
+                    <button mat-button type="button" (click)="confirmDelete.set(null)">{{ 'SETTINGS.ACCOUNT.CANCEL' | translate }}</button>
+                </p>
+            }
+            @if (!compact()) {
+                <div class="ottprime-acc__add">
+                    <label class="ottprime-field">
+                        <mat-icon>person_add</mat-icon>
+                        <input [ngModel]="newProfileName()" (ngModelChange)="newProfileName.set($event)"
+                            [attr.placeholder]="'SETTINGS.ACCOUNT.NEW_PROFILE' | translate" maxlength="40"
+                            (keydown.enter)="createProfile()" />
+                    </label>
+                    <button mat-stroked-button class="ottprime-btn" type="button" (click)="createProfile()"
+                        [disabled]="busy() || !newProfileName().trim()">
+                        <mat-icon>add</mat-icon>{{ 'SETTINGS.ACCOUNT.CREATE_PROFILE' | translate }}
+                    </button>
+                </div>
+            }
+        </div>
+
+        @if (!compact() && linkedSources().length && account.profiles().length > 1) {
+            <div class="ottprime-glass">
+                <div class="ottprime-glass__title"><mat-icon>playlist_play</mat-icon>{{ 'SETTINGS.ACCOUNT.SOURCE_PROFILES' | translate }}</div>
+                <p class="ottprime-acc__hint">{{ 'SETTINGS.ACCOUNT.SOURCE_PROFILES_HINT' | translate }}</p>
+                <div class="ottprime-acc__sources">
+                    @for (source of linkedSources(); track source.id) {
+                        <div class="ottprime-source">
+                            <span class="ottprime-source__title">{{ source.title }}</span>
+                            <select class="ottprime-select" [ngModel]="source.profileId"
+                                (ngModelChange)="moveSource(source.id, $event)" [disabled]="busy()">
+                                @for (profile of account.profiles(); track profile.id) {
+                                    <option [value]="profile.id">{{ profile.name }}</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!compact()) {
+            <div class="ottprime-acc__row ottprime-acc__row--end">
+                @if (confirmLogout()) {
+                    <span class="ottprime-acc__hint">{{ 'SETTINGS.ACCOUNT.SIGNOUT_HINT' | translate }}</span>
+                    <button mat-button type="button" (click)="confirmLogout.set(false)">{{ 'SETTINGS.ACCOUNT.CANCEL' | translate }}</button>
+                }
+                <button mat-stroked-button class="ottprime-btn ottprime-btn--danger" type="button" (click)="logout()" [disabled]="busy()">
+                    <mat-icon>logout</mat-icon>{{ (confirmLogout() ? 'SETTINGS.ACCOUNT.SIGNOUT_CONFIRM' : 'SETTINGS.ACCOUNT.SIGNOUT') | translate }}
+                </button>
+            </div>
+        }
+    } @else {
+        <!-- Sign in / create account / new password -->
+        <div class="ottprime-glass ottprime-acc__form">
+            @if (status().phase === 'locked') {
+                <p class="ottprime-acc__warn">{{ 'SETTINGS.ACCOUNT.LOCKED' | translate }}</p>
+                <div class="ottprime-acc__add">
+                    <label class="ottprime-field">
+                        <mat-icon>key</mat-icon>
+                        <input [ngModel]="recoveryInput()" (ngModelChange)="recoveryInput.set($event)"
+                            [attr.placeholder]="'SETTINGS.ACCOUNT.CODE' | translate" autocomplete="off" />
+                    </label>
+                    <button mat-stroked-button class="ottprime-btn" type="button" (click)="unlock()" [disabled]="busy()">
+                        {{ 'SETTINGS.ACCOUNT.UNLOCK' | translate }}
+                    </button>
+                </div>
+            }
+            <div class="ottprime-seg" role="tablist">
+                <button type="button" role="tab" [class.ottprime-seg--on]="mode() === 'login'" (click)="setMode('login')">{{ 'SETTINGS.ACCOUNT.SIGN_IN' | translate }}</button>
+                <button type="button" role="tab" [class.ottprime-seg--on]="mode() === 'register'" (click)="setMode('register')">{{ 'SETTINGS.ACCOUNT.REGISTER' | translate }}</button>
+                <button type="button" role="tab" [class.ottprime-seg--on]="mode() === 'recover'" (click)="setMode('recover')">{{ 'SETTINGS.ACCOUNT.RECOVER_SHORT' | translate }}</button>
+            </div>
+            <form class="ottprime-acc__fields" (ngSubmit)="submit()">
+                <label class="ottprime-field">
+                    <mat-icon>person</mat-icon>
+                    <input name="login" [ngModel]="loginName()" (ngModelChange)="loginName.set($event)"
+                        [attr.placeholder]="'SETTINGS.ACCOUNT.LOGIN' | translate" autocomplete="username" />
+                </label>
+                @if (mode() === 'recover') {
+                    <label class="ottprime-field">
+                        <mat-icon>key</mat-icon>
+                        <input name="code" [ngModel]="recoveryInput()" (ngModelChange)="recoveryInput.set($event)"
+                            [attr.placeholder]="'SETTINGS.ACCOUNT.CODE' | translate" autocomplete="off" />
+                    </label>
+                }
+                <label class="ottprime-field">
+                    <mat-icon>lock</mat-icon>
+                    <input name="password" [type]="showPassword() ? 'text' : 'password'"
+                        [ngModel]="mode() === 'recover' ? newPassword() : password()"
+                        (ngModelChange)="mode() === 'recover' ? newPassword.set($event) : password.set($event)"
+                        [attr.placeholder]="(mode() === 'recover' ? 'SETTINGS.ACCOUNT.NEW_PASSWORD' : 'SETTINGS.ACCOUNT.PASSWORD') | translate"
+                        [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" />
+                    <button type="button" class="ottprime-field__eye" (click)="showPassword.set(!showPassword())"
+                        [attr.aria-label]="'SETTINGS.ACCOUNT.SHOW_PASSWORD' | translate">
+                        <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </label>
+                <button mat-flat-button class="ottprime-btn ottprime-btn--main ottprime-btn--wide" type="submit" [disabled]="busy()">
+                    @if (busy()) { <mat-spinner diameter="16" /> }
+                    {{ (mode() === 'register' ? 'SETTINGS.ACCOUNT.REGISTER' : mode() === 'recover' ? 'SETTINGS.ACCOUNT.RECOVER' : 'SETTINGS.ACCOUNT.SIGN_IN') | translate }}
+                </button>
+            </form>
+            @if (mode() === 'login') {
+                <div class="ottprime-acc__or"><span>{{ 'SETTINGS.ACCOUNT.OR' | translate }}</span></div>
+                <button mat-stroked-button class="ottprime-btn ottprime-btn--wide" type="button" (click)="pair()" [disabled]="busy()">
+                    <mat-icon>qr_code_2</mat-icon>{{ 'SETTINGS.ACCOUNT.PAIR' | translate }}
+                </button>
+            }
+            @if (!compact()) {
+                <p class="ottprime-acc__hint ottprime-acc__help">
+                    {{ 'SETTINGS.ACCOUNT.HELP_' + mode().toUpperCase() | translate }}
+                    <a href="https://ottprime.pages.dev" target="_blank" rel="noopener">ottprime.pages.dev</a>
+                </p>
+            }
+        </div>
+    }
+
+    @if (message(); as text) {
+        <p class="ottprime-acc__message">{{ text }}</p>
+    }
+</section>

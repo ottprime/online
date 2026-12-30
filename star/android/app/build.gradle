@@ -1,0 +1,214 @@
+// OTTPrime for Android (a television, a phone or a tablet): the browser
+// extension as it is, run by GeckoView (the engine of Firefox for Android)
+// as a built-in extension.
+// Nothing of the player is copied into this directory: the Firefox package
+// is assembled by firefox/build.mjs and taken into the APK's assets, and
+// the version is the manifest's.
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def root = rootProject.projectDir.parentFile
+def manifest = new JsonSlurper().parse(new File(root, 'manifest.json'))
+def (major, minor, patch) = manifest.version.tokenize('.')*.toInteger()
+def generated = new File(projectDir, 'build/generated/ottprime')
+// A change to the app alone (this directory) is a new build of the same
+// version of the player: Play wants a higher version code for it. Raise
+// this by one for each such package, and set it back to 0 when the
+// player's version moves on. dev/play-publish.mjs reads it from here.
+def androidBuild = 0
+def baseCode = (major * 10000 + minor * 100 + patch) * 100 + androidBuild
+
+android {
+    namespace = 'app.ottprime.star'
+    // GeckoView 160 is compiled against 37.2 and asks the same of the app.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = 'app.ottprime.star'
+        minSdk = 26
+        targetSdk = 36
+        versionName = androidBuild ? "${manifest.version}.${androidBuild}" : manifest.version
+        versionCode = baseCode
+    }
+
+    // One application in Play, a package for each kind of device: the
+    // television's is its own (src/tv/, a remote control, the launcher's
+    // banner), the phone's and the tablet's is another (src/mobile/, touch,
+    // either way up). Play wants a different version code of each. A phone
+    // fits the phone's alone; a television fits both and takes the one
+    // with the higher code.
+    flavorDimensions = ['form']
+    productFlavors {
+        mobile { dimension = 'form' }
+        tv {
+            dimension = 'form'
+            // Above every code of the phone's: a television that fits both
+            // packages takes the higher.
+            versionCode = 100000000 + baseCode
+        }
+    }
+
+    // Televisions and boxes are ARM, many of them still 32-bit; the engine's
+    // x86 builds would double the bundle for emulators on Intel alone.
+    // With -PemulatorAbi the x86_64 libraries stay: the package made for
+    // CI's emulator had none of the engine's, and the app ended at its
+    // start with "Could not find mozglue path" in every run of that job.
+    packaging { jniLibs { excludes += project.hasProperty('emulatorAbi') ? ['lib/x86/**'] : ['lib/x86/**', 'lib/x86_64/**'] } }
+
+    // The upload key is not in the repository (AGENTS.md rule 1): its place
+    // and passwords are in ~/.config/ottprime/android/keystore.properties,
+    // or the file OTTPRIME_ANDROID_KEYSTORE names. Without it only the debug
+    // build can be made.
+    // An APK for each kind of processor, for putting on a television by
+    // hand (adb install): half the size of one that carries both. The
+    // bundle for Play is not split here; Play does that itself.
+    splits {
+        abi {
+            enable = false
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            // An emulator on an Intel machine (the CI's runner) runs
+            // x86_64 alone at any speed: -PemulatorAbi adds a debug APK
+            // for it (android/emucheck.mjs). No device has it, and the
+            // bundles for Play are not made with it.
+            if (project.hasProperty('emulatorAbi')) include 'x86_64'
+            universalApk = false
+        }
+    }
+    buildTypes {
+        // The debug build is an app of its own beside the released one, so
+        // that a television or an emulator can hold both.
+        debug { applicationIdSuffix = '.debug' }
+        release {
+            // The app's own code is one activity; the engine comes ready-made.
+            minifyEnabled = false
+            
+        }
+    }
+
+    buildFeatures { buildConfig = true }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(new File(generated, 'assets'))
+            res.srcDir(new File(generated, 'res'))
+        }
+        tv {
+            assets.srcDir(new File(generated, 'assets-tv'))
+            res.srcDir(new File(generated, 'res-tv'))
+        }
+        mobile {
+            assets.srcDir(new File(generated, 'assets-mobile'))
+            res.srcDir(new File(generated, 'res-mobile'))
+        }
+    }
+
+    // GeckoView reads the extension's files from the APK as they are.
+    // Android's packager leaves out what begins with an underscore unless
+    // told otherwise, and the extension's languages are in _locales/: the
+    // engine then refused the whole extension as invalid.
+    androidResources {
+        noCompress += ['js', 'css', 'html', 'json', 'wasm']
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+}
+
+// The extension, from the shared source: node firefox/build.mjs assembles
+// firefox/dist/ (and stops if the two manifests disagree).
+def buildExtension = tasks.register('buildExtension', Exec) {
+    workingDir = root
+    commandLine 'node', 'firefox/build.mjs'
+    inputs.files(fileTree(root) { include 'player.html', 'background.js', 'manifest.json', 'firefox/manifest.json', 'js/**', 'css/**', 'vendor/**', 'icons/**', '_locales/**' })
+    outputs.dir(new File(root, 'firefox/dist'))
+}
+def syncExtension = tasks.register('syncExtension', Sync) {
+    dependsOn buildExtension
+    from(new File(root, 'firefox/dist')) { exclude 'manifest.json' }
+    into(new File(generated, 'assets/extension'))
+}
+// The extension's manifest, one for each package. The apps talk with the
+// extension (the app's own player in both; in the phone's a reminder's
+// time and picture in picture as well: "ottprime" in background.js and
+// js/host.js), which takes two permissions that only an extension built
+// into an app may have; the packages for the browsers stay without them.
+def syncManifests = tasks.register('syncManifests') {
+    dependsOn buildExtension
+    def source = new File(root, 'firefox/dist/manifest.json')
+    def tv = new File(generated, 'assets-tv/extension/manifest.json')
+    def mobile = new File(generated, 'assets-mobile/extension/manifest.json')
+    inputs.file(source)
+    outputs.files(tv, mobile)
+    doLast {
+        def json = new JsonSlurper().parse(source)
+        json.permissions += ['nativeMessaging', 'geckoViewAddons']
+        tv.parentFile.mkdirs()
+        tv.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+        mobile.parentFile.mkdirs()
+        mobile.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+    }
+}
+// The few words Android itself shows of the phone's app (a notification
+// channel's name, a button's), in the player's languages and from its own
+// translations.
+def syncStrings = tasks.register('syncStrings', Exec) {
+    workingDir = root
+    def out = new File(generated, 'res-mobile')
+    commandLine 'node', 'android/strings.mjs', out.path
+    inputs.files(fileTree(root) { include 'android/strings.mjs', 'js/i18n.js', 'js/locales/*.js' })
+    outputs.dir(out)
+}
+def syncBrand = tasks.register('syncBrand', Sync) {
+    from(new File(root, 'brand/ottprime.png')) { rename { 'ottprime_icon.png' } }
+    // The logo alone, for the screen shown while the engine starts.
+    from(new File(root, 'brand/ottprime.png')) { rename { 'splash_logo.png' } }
+    from(new File(root, 'brand/ottprime.png')) { rename { 'banner.png' } }
+    into(new File(generated, 'res/drawable-nodpi'))
+}
+tasks.named('preBuild') { dependsOn syncExtension, syncManifests, syncStrings, syncBrand }
+
+dependencies {
+    // Pinned, and held to Mozilla's latest by android/enginecheck.mjs.
+    implementation 'org.mozilla.geckoview:geckoview:162.0.20261218144139'
+    // Google's Cast sender, in the phone's and the tablet's app alone
+    // (CastService): a television is what is cast to. It brings AndroidX's
+    // media router and AppCompat, whose dialogs it shows.
+    mobileImplementation 'com.google.android.gms:play-services-cast-framework:23.0.0'
+    // The app's own player (NativePlayer), in both apps. The player and
+    // its HLS part are the ones the engine brings already, named here at
+    // the engine's version so that the two stay one; the view that shows
+    // the picture and its subtitles is one library more, and the DASH
+    // part another: without it a channel whose address is a manifest
+    // (.mpd) was refused before the player had begun.
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+    // The device's encoder lent to the page for compressing a recording
+    // (Transcoder): Media3's Transformer, at the player's version.
+    implementation 'androidx.media3:media3-transformer:1.11.1'
+    // Not used here by name: the engine's media libraries (AndroidX
+    // Media3) bring Guava into both packages, and brought 33.3.1, which
+    // has a known fault (memory taken without limit when one of its maps
+    // is read from a serialised form; GitHub's alert of 2026-11-18).
+    // Nothing here reads such a form, but the packages carry the
+    // library, so they carry the corrected one. Take the lines away once
+    // the engine asks for this version or a newer one by itself.
+    constraints {
+        implementation('com.google.guava:guava:33.7.2-android')
+    }
+    // The phone's pure rules are tested on the build machine
+    // (src/testMobile, ./gradlew testMobileDebugUnitTest).
+    testImplementation 'junit:junit:4.13.2'
+}

@@ -1,0 +1,12 @@
+import type { UserDataStorage } from '@ottprime/services';
+import { PwaXtreamBackupStorage } from '@ottprime/services/pwa-xtream-backup-storage';
+import type { XtreamPendingRestoreState } from '@ottprime/shared/interfaces';
+
+/** Load backup persistence only for a restore, sharing the initial import contract. */
+export function restorePwaXtreamUserData(
+    storage: UserDataStorage,
+    playlistId: string,
+    state: XtreamPendingRestoreState
+): Promise<void> {
+    return new PwaXtreamBackupStorage(storage).restore(playlistId, state);
+}
