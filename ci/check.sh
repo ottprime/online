@@ -59,7 +59,17 @@ desktop|windows|mac|macintel|navi)
       desktop) exit 0 ;;
     esac
     pnpm nx build web --configuration=production --skip-nx-cache
-    echo "Target architecture for packaging: $arch"
+    node tools/packaging/generate-electron-builder-metadata.mjs
+    node ../ci/package-desktop.cjs "$arch"
+    npm install --prefix dist/apps --omit=dev --ignore-scripts --no-audit --no-fund --legacy-peer-deps
+    export CSC_IDENTITY_AUTO_DISCOVERY=false
+    if [[ "$1" == windows ]]; then
+      pnpm exec electron-builder --config dist/ottprime-builder.json --win nsis --x64 --publish never
+      find dist/executables -maxdepth 1 -name '*.exe' -size +1M | grep .
+    else
+      pnpm exec electron-builder --config dist/ottprime-builder.json --mac dmg "--$arch" --publish never
+      find dist/executables -maxdepth 1 -name '*.dmg' -size +1M | grep .
+    fi
   fi
   ;;
 extension|web)
