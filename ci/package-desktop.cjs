@@ -15,7 +15,7 @@ for(const key of Object.keys(dependencies)){
  if(/^(workspace:|link:|file:)/.test(v))throw Error('Unresolved package: '+key)
 }
 const data={...config.extraMetadata,dependencies,version:source.version+'-beta.'+process.env.GITHUB_RUN_NUMBER,license:'MIT'}
-for(const p of ['web/index.html','electron-backend/main.js','electron-backend/main.app.js','remote-control-web/index.html']){
+for(const p of ['web/index.html','electron-backend/main.js','electron-backend/main.app.js','remote-control-web/browser/index.html']){
  if(!fs.existsSync(app+'/'+p))throw Error('Missing desktop asset '+p)
 }
 fs.writeFileSync(app+'/package.json',JSON.stringify(data,null,2))
