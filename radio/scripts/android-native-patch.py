@@ -3,7 +3,7 @@ import pathlib, re, shutil
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'native/android'
 app = root / 'android/app'
-pkg = app / 'src/main/java/com/ottprime/radio'
+pkg = app / 'src/main/java/app/ottprime/radio'
 pkg.mkdir(parents=True, exist_ok=True)
 for f in (src / 'java').glob('*.java'):
     shutil.copy(f, pkg / f.name)

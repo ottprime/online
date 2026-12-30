@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 case "$1" in
+tv|mobile|star|navi)
+  export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+  ;;
+esac
+case "$1" in
 tv|mobile)
   sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
   cd "clients/android-$1"
@@ -18,6 +23,14 @@ radio)
   npm ci --no-audit --no-fund --ignore-scripts
   npm run build
   test -s dist/index.html
+  export JAVA_HOME="$JAVA_HOME_21_X64"
+  export PATH="$JAVA_HOME/bin:$PATH"
+  ./node_modules/.bin/cap add android
+  python3 scripts/android-tv-patch.py 1
+  python3 scripts/android-native-patch.py
+  cd android
+  bash gradlew --no-daemon :app:assembleDebug
+  test -s app/build/outputs/apk/debug/app-debug.apk
   ;;
 desktop|windows|mac|macintel|navi)
   npm install -g pnpm@10.33.0
