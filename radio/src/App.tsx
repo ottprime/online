@@ -1,3 +1,10 @@
+import {Space} from './Space'
+import { ChevronLeft as HPrev, ChevronRight as HNext, Search as HSearch, AudioLines as HAudio, Menu as HMenu, Heart as HHeart, Pause as HPause, Play as HPlay, Shuffle as HShuffle, Moon as HMoon, Earth as HEarth } from 'lucide-react'
+import { CountryModal as HorizonCountry } from './components/CountryModal'
+import { StationLogo as HLogo } from './components/StationLogo'
+import { useLiteMode as horizonLite } from './utils/liteMode'
+import './horizon.css'
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -451,131 +458,73 @@ function RadioApp() {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  return (
-    <div className="relative min-h-screen bg-[#06080d] text-neutral-100 flex flex-col md:flex-row antialiased overflow-x-hidden">
-      {/* OTTPrime Atmospheric Brand Ambient Radial Glows (Cyan & Lime) */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-36 left-1/4 w-[550px] h-[550px] bg-cyan-500/10 rounded-full blur-[140px]" />
-        <div className="absolute -top-28 right-1/4 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[150px]" />
-        <div className="absolute top-1/2 right-10 w-[450px] h-[450px] bg-violet-500/10 rounded-full blur-[160px]" />
+  const [drawer,openDrawer]=useState(false)
+  const [countries,openCountries]=useState(false)
+  const [dial,turn]=useState(0)
+  const [limit,more]=useState(18)
+  const [lite,setLite]=horizonLite()
+  const tune=displayedStations[dial%Math.max(1,displayedStations.length)]||currentStation
+  const playing=(s:Station)=>isPlaying&&s.stationuuid===currentStation?.stationuuid
+  const listen=(s:Station)=>s.stationuuid===currentStation?.stationuuid?togglePlayPause():playStation(s,displayedStations)
+  const jump=(t:MainTab)=>{openDrawer(false);more(18);turn(0);setSearchQuery('');if(t==='genres')handleBackToGenresList();handleSelectTab(t);window.scrollTo(0,0)}
+  const library: [MainTab,string][]=[['popular','Обзор'],['genres','Жанры'],['moods','Настроение'],['artists','Артисты'],['globe','Глобус'],['favorites','Избранное'],['history','История']]
+  const area=currentTab==='tv'?'Телеканалы':currentTab==='webcams'?'Веб-камеры':'Радио'
+  const isAir=area==='Радио'
+  return <div className="hz">
+   <Space/>
+   <div className="hz-shell">
+    <div className="hz-top">
+     <a className="hz-mark" href="/" aria-label="На главную OTTPrime"><span>OTT</span>PRIME</a>
+     <nav>{([['popular','Радио'],['tv','ТВ'],['webcams','Камеры']] as [MainTab,string][]).map(([id,label])=><button key={id} aria-current={(id==='popular'?isAir:currentTab===id)?'page':undefined} onClick={()=>jump(id)}>{label}</button>)}</nav>
+     <button className="hz-tools" onClick={()=>openDrawer(true)} aria-label="Меню и настройки"><HMenu size={21}/></button>
+    </div>
+    {drawer&&<div className="hz-shade" onClick={()=>openDrawer(false)} onKeyDown={e=>{if(e.key==='Escape')openDrawer(false)}}>
+     <div className="hz-panel" role="dialog" aria-label="Меню" onClick={e=>e.stopPropagation()}>
+      <button autoFocus onClick={()=>openDrawer(false)}>Закрыть ×</button>
+      <a href="/?player">Плеер и мои каналы ↗</a>
+      {library.map(([id,label])=><button key={id} onClick={()=>jump(id)}>{label}</button>)}
+      <hr/>
+      <button onClick={()=>{openDrawer(false);setIsCarModeOpen(true)}}>В автомобиле</button>
+      <button onClick={()=>{openDrawer(false);setIsSleepModalOpen(true)}}>Таймер сна</button>
+      <button onClick={()=>{openDrawer(false);setIsAlarmOpen(true)}}>Будильник</button>
+      {nativeEngine&&<button onClick={()=>{openDrawer(false);setIsEqualizerOpen(true)}}>Эквалайзер</button>}
+      <button onClick={()=>{openDrawer(false);setIsRecorderOpen(true)}}>Запись эфира</button>
+      <button onClick={()=>{openDrawer(false);setIsSyncModalOpen(true)}}>Синхронизация</button>
+      <button onClick={()=>setLite(!lite)}>Лёгкий режим · {lite?'вкл':'выкл'}</button>
+      <button onClick={()=>jump('apps')}>Приложения</button>
+      <button onClick={()=>jump('info')}>Связаться с нами</button>
+      <button onClick={()=>{openDrawer(false);setIsAboutModalOpen(true)}}>О сервисе</button>
+      {isOwnerMode&&<button onClick={()=>{openDrawer(false);setIsAdminModalOpen(true)}}>Настройки радио</button>}
+      <div>{(['ru','en','de'] as const).map(l=><button key={l} onClick={()=>setLanguage(l)}>{l.toUpperCase()}</button>)}</div>
+     </div>
+    </div>}
+    {isAir&&<div className="hz-nav">{library.map(([id,label])=><button key={id} aria-pressed={id===currentTab} onClick={()=>jump(id)}>{label}{id==='favorites'&&favoritesCount?' '+favoritesCount:''}</button>)}</div>}
+    {currentTab==='popular'&&<section className="hz-orbit">
+     <div className="hz-dial" aria-hidden="true"><i/><div className="hz-vinyl"><div className="hz-label"><HAudio size={43}/></div></div></div>
+     <div className="hz-feature">
+      <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'РАДИО'}　 /　{String(1+dial%Math.max(1,displayedStations.length)).padStart(2,'0')}</small>
+      <h1>{tune?.name||(isLoadingStations?'Настраиваем эфир…':'Своя волна')}</h1>
+      <p>{[tune?.country,tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||'Радиостанции со всего мира'}</p>
+      <div className="hz-actions">
+       <button className="hz-listen" disabled={!tune} onClick={()=>tune&&listen(tune)}>{tune&&playing(tune)?<HPause size={16} fill="currentColor"/>:<HPlay size={16} fill="currentColor"/>}{tune&&playing(tune)?'Пауза':'Слушать'}</button>
+       <button aria-label="Предыдущая станция" onClick={()=>turn(n=>Math.max(0,n+displayedStations.length-1))}><HPrev/></button>
+       <button aria-label="Следующая станция" onClick={()=>turn(n=>n+1)}><HNext/></button>
+       <button aria-label="Случайная станция" onClick={handleRandom}><HShuffle size={18}/></button>
       </div>
-
-      {/* Desktop / iPad Sidebar */}
-      <Sidebar
-        currentTab={currentTab}
-        onSelectTab={handleSelectTab}
-        selectedGenreId={activeGenreDetail?.id || selectedGenre.id}
-        onSelectGenre={(genreId) => {
-          const g = GENRES.find((item) => item.id === genreId);
-          if (g) handleSelectGenre(g);
-        }}
-        favoritesCount={favoritesCount}
-        onOpenSleepTimer={() => setIsSleepModalOpen(true)}
-        settings={settings}
-        onUploadLogo={(base64) => updateSettings({ customLogoUrl: base64 })}
-        onOpenAdmin={isOwnerMode ? () => setIsAdminModalOpen(true) : undefined}
-        onOpenSync={() => setIsSyncModalOpen(true)}
-        onOpenAbout={() => setIsAboutModalOpen(true)}
-        onSelectLanguage={setLanguage}
-      />
-
-      {/* Main Content Area */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-48 md:pb-28">
-        {/* Mobile Top Header */}
-        <div className="md:hidden flex items-center justify-between px-4 pb-3 pt-safe-3 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-900 sticky top-0 z-30">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <OTTPrimeLogo
-              customLogoUrl={settings.customLogoUrl}
-              size="sm"
-              allowUpload={false}
-              isSpinning={false}
-            />
-            <div className="min-w-0">
-              <span className="text-sm font-extrabold tracking-tight text-white block truncate">
-                {settings.appTitle || 'OTTPrime Radio'}
-              </span>
-              <span className="text-[10px] font-medium text-violet-400 block truncate font-mono">
-                {settings.appSubtitle}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Telegram / Info quick link on mobile */}
-            <button
-              onClick={() => setCurrentTab('info')}
-              aria-label="О проекте"
-              className={`p-2 rounded-full border transition-colors ${
-                currentTab === 'info'
-                  ? 'bg-theme-subtle text-theme-accent border-theme-subtle'
-                  : 'bg-zinc-900 text-zinc-400 border-zinc-800'
-              }`}
-            >
-              <Send className="w-4 h-4" />
-            </button>
-
-            {/* Качество звука (мобильная шапка) */}
-            <QualityChip hasVariants />
-
-            {/* Sleep timer button on mobile */}
-            <button
-              onClick={() => setIsSleepModalOpen(true)}
-              aria-label="Таймер сна"
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                sleepTimerRemainingSec !== null
-                  ? 'bg-theme-subtle text-theme-accent border border-theme-subtle'
-                  : 'bg-zinc-900 text-zinc-400 border-zinc-800'
-              }`}
-            >
-              {sleepTimerRemainingSec !== null ? (
-                <>
-                  <Clock className="w-3.5 h-3.5 text-theme-accent animate-pulse" />
-                  <span className="font-mono tabular-nums text-theme-accent">
-                    {formatRemaining(sleepTimerRemainingSec)}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5" />
-                  <span>Сон</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Global Search and Filter Bar */}
-        {currentTab !== 'pro' && currentTab !== 'info' && (
-          <Header
-            searchQuery={searchQuery}
-            onSearchChange={(q) => {
-              setSearchQuery(q);
-              if (q.trim() && currentTab !== 'search' && currentTab !== 'favorites') {
-                setCurrentTab('search');
-              }
-            }}
-            selectedCountry={selectedCountry}
-            onSelectCountry={(countryCode) => {
-              setSelectedCountry(countryCode);
-              if (currentTab === 'artists') {
-                setCurrentTab('popular');
-              }
-            }}
-            bitrateFilter={bitrateFilter}
-            onSelectBitrate={setBitrateFilter}
-            onRefresh={loadStations}
-            isLoading={isLoadingStations}
-            language={settings.language || 'ru'}
-            onSelectLanguage={setLanguage}
-            onOpenAdmin={isOwnerMode ? () => setIsAdminModalOpen(true) : undefined}
-            onOpenSync={() => setIsSyncModalOpen(true)}
-            onOpenAbout={() => setIsAboutModalOpen(true)}
-            currentTab={currentTab}
-            onSelectTab={handleSelectTab}
-            artistsCategory={artistsCategory}
-            onSelectArtistsCategory={setArtistsCategory}
-          />
-        )}
+     </div>
+    </section>}
+    {(currentTab==='popular'||currentTab==='search'||currentTab==='favorites'||currentTab==='genres')&&<div className="hz-line">
+     <label><HSearch size={19}/><input aria-label="Найти станцию" placeholder="Станция, город или жанр" value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);if(currentTab!=='favorites')setCurrentTab(e.target.value?'search':'popular')}}/></label>
+     <button onClick={()=>openCountries(true)}><HEarth size={18}/>{selectedCountry||'Все страны'}</button>
+     <select aria-label="Битрейт" value={bitrateFilter} onChange={e=>setBitrateFilter(e.target.value as BitrateFilter)}><option value="all">Качество</option><option value="128">128 kbps</option><option value="320">320 kbps</option></select>
+     <button aria-label="Таймер сна" onClick={()=>setIsSleepModalOpen(true)}><HMoon size={18}/>{sleepTimerRemainingSec?formatRemaining(sleepTimerRemainingSec):''}</button>
+    </div>}
+    <HorizonCountry isOpen={countries} onClose={()=>openCountries(false)} selectedCountry={selectedCountry} onSelectCountry={setSelectedCountry}/>
+    {!isAir&&<section className="hz-orbit hz-world">
+ <div className="hz-dial" aria-hidden="true"><i/><div className="hz-vinyl"><div className="hz-label">{currentTab==='tv'?<HPlay/>:<HEarth/>}</div></div></div>
+ <div className="hz-feature"><small><i/> OTT PRIME　/　{currentTab==='tv'?'02':'03'}</small><h1>{area}</h1><p>{currentTab==='tv'?'Официальные эфиры телеканалов мира':'Откройте город на интерактивном глобусе'}</p></div>
+ </section>}
+ <div className="hz-body">
 
         {sharedStation && (
           <div className="mx-4 sm:mx-6 mt-4 p-3 rounded-2xl bg-gradient-to-r from-violet-950/80 to-cyan-950/60 border border-violet-500/40 flex items-center gap-3">
@@ -634,7 +583,7 @@ function RadioApp() {
         )}
 
         {/* Dynamic Page Views */}
-        <IntroSplash />
+        
         <UpdateBanner />
 
         <main className="flex-1 px-4 sm:px-6 py-6 max-w-7xl w-full mx-auto">
@@ -691,184 +640,25 @@ function RadioApp() {
             </div>
           )}
 
-          {/* TAB: POPULAR */}
-          {currentTab === 'popular' && (
-            <div className="flex flex-col gap-8">
-              <MobileHome
-                title={settings.appTitle}
-                featured={featured}
-                currentStation={currentStation}
-                isPlaying={isPlaying}
-                isLoading={isAudioLoading}
-                userCountry={userCountry}
-                onPlayMain={handlePlayFirstStation}
-                onTogglePlay={togglePlayPause}
-                onOpenPlayer={() => setIsFullScreenOpen(true)}
-                onRandom={handleRandom}
-                onTrending={handleTrending}
-                onMyCountry={handleMyCountry}
-              />
-
-              {/* BRAND CYBER HERO BANNER IN OTTPrime COLORS */}
-              <div className="hidden md:block relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-[#040e1a] to-[#03150e] border border-cyan-500/25 shadow-[0_10px_35px_-10px_rgba(6,182,212,0.3)]">
-                {/* Glow accents */}
-                <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-400/10 rounded-full blur-[100px] pointer-events-none" />
-                <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-cyan-500/15 rounded-full blur-[100px] pointer-events-none" />
-
-                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  {/* Hero Left: Unified OTTPrimeLogo + Title & Badges */}
-                  <div className="flex items-start sm:items-center gap-5 sm:gap-6 min-w-0">
-                    <OTTPrimeLogo
-                      size="xl"
-                      allowUpload={false}
-                      isSpinning={false}
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-full shadow-[0_0_35px_rgba(96,65,216,0.5)] border-2 border-violet-400/50 shrink-0"
-                    />
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
-                          FREE RADIO
-                        </span>
-                        {catalogCount ? (
-                          <span className="text-xs text-cyan-300 font-mono font-semibold flex items-center gap-1">
-                            <Wifi className="w-3.5 h-3.5 text-cyan-400" /> {catalogCount.toLocaleString('ru-RU')} станций в каталоге
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-                        {settings.heroTitle || 'OTTPrime Radio'}
-                      </h1>
-                      <p className="text-xs sm:text-sm text-zinc-300 mt-1 max-w-xl leading-relaxed">
-                        {settings.heroSubtitle ||
-                          'Тысячи бесплатных радиостанций со всего мира: жанры, страны, подборки по настроению. Без рекламы и регистрации.'}
-                      </p>
-
-                      {/* Micro badges */}
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 text-[11px] text-zinc-400 font-mono">
-                        <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/10 text-zinc-300">
-                          Без рекламы
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/10 text-zinc-300">
-                          Экран блокировки
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/10 text-zinc-300">
-                          Sleep Timer
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/10 text-violet-400 font-bold">
-                          Бесплатно
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Hero Quick Actions */}
-                  <div className="flex sm:flex-col gap-2.5 shrink-0">
-                    <button
-                      onClick={handlePlayFirstStation}
-                      className="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-theme-accent text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-theme-glow hover:brightness-110 active:scale-95 transition-all"
-                    >
-                      <Play className="w-4 h-4 fill-zinc-950" />
-                      <span>{featured ? `Слушать ${settings.appTitle}` : 'Включить топ-эфир'}</span>
-                    </button>
-
-                    <button
-                      onClick={openPlaylist}
-                      className="px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-500/25 to-cyan-400/20 hover:from-violet-500/35 text-white font-bold text-xs border border-violet-400/50 flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <ListMusic className="w-4 h-4 text-violet-300" />
-                      <span>Мои плейлисты{favoritesCount ? ` · ${favoritesCount}` : ''}</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setCurrentTab('genres');
-                        setActiveGenreDetail(null);
-                      }}
-                      className="px-5 py-3 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 text-white font-semibold text-xs border border-cyan-500/30 flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <LayoutGrid className="w-4 h-4 text-cyan-400" />
-                      <span>Каталог жанров</span>
-                    </button>
-
-                    <button
-                      onClick={handleRandom}
-                      className="px-5 py-3 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 text-white font-semibold text-xs border border-cyan-500/30 flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <Sparkles className="w-4 h-4 text-cyan-400" />
-                      <span>Мне повезёт</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Под баннером: мой плейлист, Radio Record, эксклюзив, затем «Продолжить слушать» */}
-              <MyPlaylist onGoFavorites={() => setCurrentTab('favorites')} />
-
-              <CuratedSection />
-
-              <RecordSpotlight />
-
-              <ExclusiveSection />
-
-              <ContinueListening />
-
-              {/* Quick Horizontal Genre Carousel */}
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Жанровые коллекции OTTPrime</span>
-                  </span>
-                  <button
-                    onClick={() => {
-                      setCurrentTab('genres');
-                      setActiveGenreDetail(null);
-                    }}
-                    className="text-xs font-semibold text-cyan-400 hover:underline transition-colors"
-                  >
-                    Все 30+ жанров →
-                  </button>
-                </div>
-                <GenreBar
-                  selectedGenreId={selectedGenre.id}
-                  onSelectGenre={handleSelectGenre}
-                  layout="carousel"
-                />
-              </div>
-
-              {/* Station Grid */}
-              <div className="mt-2 scroll-mt-24" id="station-list">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <span className="text-base font-bold text-white">
-                    {selectedCountry
-                      ? `${getCountryFlag(selectedCountry)} Станции: ${COUNTRIES.find((c) => c.code.toUpperCase() === selectedCountry.toUpperCase())?.name || selectedCountry}`
-                      : '🌍 Популярные станции мира'}{' '}
-                    <span className="text-zinc-400 font-semibold text-sm">({displayedStations.length})</span>
-                  </span>
-                  <ListFilters
-                    country={selectedCountry}
-                    onCountry={setSelectedCountry}
-                    query={searchQuery}
-                    onQuery={setSearchQuery}
-                    onGenre={(g) => g && handleSelectGenre(g)}
-                  />
-                </div>
-
-                <StationGrid
-                  stations={displayedStations}
-                  currentStation={currentStation}
-                  isPlaying={isPlaying}
-                  isLoading={isLoadingStations}
-                  isFavorite={isFavorite}
-                  onPlayStation={playStation}
-                  onToggleFavorite={toggleFavorite}
-                  onResetFilters={handleResetFilters}
-                />
-              </div>
+          {currentTab==='popular'&&<>
+           <section id="station-list" className="hz-list">
+            <div className="hz-listhead"><h2>{selectedCountry?'Станции страны':'Популярные станции'}</h2><button onClick={()=>loadStations()}>Обновить ↻</button></div>
+            <div className="hz-table">
+             {displayedStations.slice(0,limit).map((s,i)=><div className="hz-row" key={s.stationuuid+'-'+i}>
+              <button onClick={()=>listen(s)} aria-label={(playing(s)?'Пауза ':'Слушать ')+s.name}>
+               <em>{playing(s)?<HAudio size={16}/>:String(i+1).padStart(2,'0')}</em>
+               <HLogo favicon={s.favicon} homepage={s.homepage} name={s.name} className="w-10 h-10 rounded-full object-cover"/>
+               <span><b>{s.name}</b><small>{[s.country,s.tags?.split(',')[0]].filter(Boolean).join(' · ')||'Радио'}</small></span>
+               <small>{s.bitrate?s.bitrate+'k':''}</small>
+              </button>
+              <button onClick={()=>toggleFavorite(s)} aria-label={'Избранное · '+s.name} aria-pressed={isFavorite(s.stationuuid)}><HHeart size={18} fill={isFavorite(s.stationuuid)?'currentColor':'none'}/></button>
+             </div>)}
             </div>
-          )}
+            {!displayedStations.length&&<button onClick={handleResetFilters}>{isLoadingStations?'Загружаем станции…':'Станций нет. Сбросить фильтры'}</button>}
+            {displayedStations.length>limit&&<button className="hz-more" onClick={()=>more(n=>n+18)}>Ещё станции ↓</button>}
+           </section>
+           <ContinueListening/><MyPlaylist onGoFavorites={()=>jump('favorites')}/><CuratedSection/><ExclusiveSection/><RecordSpotlight/>
+          </>}
 
           {/* TAB: GENRES */}
           {currentTab === 'genres' && (
@@ -1091,6 +881,7 @@ function RadioApp() {
         </main>
       </div>
 
+    </div>
       {/* Fixed Bottom Player */}
       <BottomPlayer
         isFavorite={currentStation ? isFavorite(currentStation.stationuuid) : false}
@@ -1105,13 +896,6 @@ function RadioApp() {
         onToggleFavorite={() => {
           if (currentStation) toggleFavorite(currentStation);
         }}
-      />
-
-      {/* Mobile Bottom Navigation Bar */}
-      <BottomNav
-        currentTab={currentTab}
-        onSelectTab={handleSelectTab}
-        favoritesCount={favoritesCount}
       />
 
       {/* Car Mode HUD Modal */}
@@ -1180,8 +964,7 @@ function RadioApp() {
       {isAboutModalOpen && (
         <AboutModal onClose={() => setIsAboutModalOpen(false)} />
       )}
-    </div>
-  );
+    </div>; 
 }
 
 export default function App() {
