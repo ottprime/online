@@ -458,6 +458,7 @@ function RadioApp() {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const locationName=(s:Station)=>COUNTRIES.find(c=>c.code.toUpperCase()===s.countrycode?.toUpperCase())?.name||s.country
   const [drawer,openDrawer]=useState(false)
   const [countries,openCountries]=useState(false)
   const [dial,turn]=useState(0)
@@ -466,7 +467,7 @@ function RadioApp() {
   const tune=displayedStations[dial%Math.max(1,displayedStations.length)]||currentStation
   const playing=(s:Station)=>isPlaying&&s.stationuuid===currentStation?.stationuuid
   const listen=(s:Station)=>s.stationuuid===currentStation?.stationuuid?togglePlayPause():playStation(s,displayedStations)
-  const jump=(t:MainTab)=>{openDrawer(false);more(18);turn(0);setSearchQuery('');if(t==='genres')handleBackToGenresList();handleSelectTab(t);window.scrollTo(0,0)}
+  const jump=(t:MainTab)=>{history.replaceState(null,'',location.pathname+(t==='webcams'||t==='tv'?'#'+t:''));openDrawer(false);more(18);turn(0);setSearchQuery('');if(t==='genres')handleBackToGenresList();handleSelectTab(t);window.scrollTo(0,0)}
   const library: [MainTab,string][]=[['popular','Обзор'],['genres','Жанры'],['moods','Настроение'],['artists','Артисты'],['globe','Глобус'],['favorites','Избранное'],['history','История']]
   const area=currentTab==='tv'?'Телеканалы':currentTab==='webcams'?'Веб-камеры':'Радио'
   const isAir=area==='Радио'
@@ -474,14 +475,14 @@ function RadioApp() {
    <Space/>
    <div className="hz-shell">
     <div className="hz-top">
-     <a className="hz-mark" href="/" aria-label="На главную OTTPrime"><span>OTT</span>PRIME</a>
+     <a className="hz-mark" href="https://ottprime.pages.dev/" aria-label="На главную OTTPrime"><span>OTT</span>PRIME</a>
      <nav>{([['popular','Радио'],['tv','ТВ'],['webcams','Камеры']] as [MainTab,string][]).map(([id,label])=><button key={id} aria-current={(id==='popular'?isAir:currentTab===id)?'page':undefined} onClick={()=>jump(id)}>{label}</button>)}</nav>
      <button className="hz-tools" onClick={()=>openDrawer(true)} aria-label="Меню и настройки"><HMenu size={21}/></button>
     </div>
     {drawer&&<div className="hz-shade" onClick={()=>openDrawer(false)} onKeyDown={e=>{if(e.key==='Escape')openDrawer(false)}}>
      <div className="hz-panel" role="dialog" aria-label="Меню" onClick={e=>e.stopPropagation()}>
       <button autoFocus onClick={()=>openDrawer(false)}>Закрыть ×</button>
-      <a href="/?player">Плеер и мои каналы ↗</a>
+      <a href="https://ottprime.pages.dev/?player">Плеер и мои каналы ↗</a>
       {library.map(([id,label])=><button key={id} onClick={()=>jump(id)}>{label}</button>)}
       <hr/>
       <button onClick={()=>{openDrawer(false);setIsCarModeOpen(true)}}>В автомобиле</button>
@@ -504,7 +505,7 @@ function RadioApp() {
      <div className="hz-feature">
       <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'РАДИО'}　 /　{String(1+dial%Math.max(1,displayedStations.length)).padStart(2,'0')}</small>
       <h1>{tune?.name||(isLoadingStations?'Настраиваем эфир…':'Своя волна')}</h1>
-      <p>{[tune?.country,tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||'Радиостанции со всего мира'}</p>
+      <p>{[tune&&locationName(tune),tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||'Радиостанции со всего мира'}</p>
       <div className="hz-actions">
        <button className="hz-listen" disabled={!tune} onClick={()=>tune&&listen(tune)}>{tune&&playing(tune)?<HPause size={16} fill="currentColor"/>:<HPlay size={16} fill="currentColor"/>}{tune&&playing(tune)?'Пауза':'Слушать'}</button>
        <button aria-label="Предыдущая станция" onClick={()=>turn(n=>Math.max(0,n+displayedStations.length-1))}><HPrev/></button>
@@ -648,7 +649,7 @@ function RadioApp() {
               <button onClick={()=>listen(s)} aria-label={(playing(s)?'Пауза ':'Слушать ')+s.name}>
                <em>{playing(s)?<HAudio size={16}/>:String(i+1).padStart(2,'0')}</em>
                <HLogo favicon={s.favicon} homepage={s.homepage} name={s.name} className="w-10 h-10 rounded-full object-cover"/>
-               <span><b>{s.name}</b><small>{[s.country,s.tags?.split(',')[0]].filter(Boolean).join(' · ')||'Радио'}</small></span>
+               <span><b>{s.name}</b><small>{[locationName(s),s.tags?.split(',')[0]].filter(Boolean).join(' · ')||'Радио'}</small></span>
                <small>{s.bitrate?s.bitrate+'k':''}</small>
               </button>
               <button onClick={()=>toggleFavorite(s)} aria-label={'Избранное · '+s.name} aria-pressed={isFavorite(s.stationuuid)}><HHeart size={18} fill={isFavorite(s.stationuuid)?'currentColor':'none'}/></button>

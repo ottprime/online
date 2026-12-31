@@ -3,6 +3,7 @@ import { WebcamCity } from '../types/radio';
 import { WEBCAMS_DATA } from '../constants/webcams';
 
 interface Globe3DCanvasProps {
+  cities?: WebcamCity[];
   selectedCityId: string | null;
   onSelectCity: (city: WebcamCity) => void;
   className?: string;
@@ -21,7 +22,7 @@ interface ProjectedPoint {
 export const Globe3DCanvas: React.FC<Globe3DCanvasProps> = ({
   selectedCityId,
   onSelectCity,
-  className = '',
+  className = '', cities = WEBCAMS_DATA,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -73,7 +74,7 @@ export const Globe3DCanvas: React.FC<Globe3DCanvasProps> = ({
     const render = () => {
       // Auto-rotation when not dragging
       if (!isDraggingRef.current) {
-        rotationRef.current.yaw += 0.0035;
+        if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) rotationRef.current.yaw += 0.0035;
       }
 
       const yaw = rotationRef.current.yaw;
@@ -206,7 +207,7 @@ export const Globe3DCanvas: React.FC<Globe3DCanvasProps> = ({
       // 5. Project and Draw Webcam City Markers
       const projected: ProjectedPoint[] = [];
 
-      WEBCAMS_DATA.forEach((city) => {
+      cities.forEach((city) => {
         let { x, y, z } = latLngToCartesian(city.lat, city.lng, radius);
 
         // Special handling for ISS: slightly elevated above globe
@@ -324,7 +325,7 @@ export const Globe3DCanvas: React.FC<Globe3DCanvasProps> = ({
       window.removeEventListener('resize', handleResize);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [latLngToCartesian, selectedCityId]);
+  }, [latLngToCartesian, selectedCityId, cities]);
 
   // Pointer interactions for dragging and rotating
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -400,11 +401,11 @@ export const Globe3DCanvas: React.FC<Globe3DCanvasProps> = ({
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-violet-400 animate-ping" />
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
-            ИНТЕРАКТИВНЫЙ 3D-ГЛОБУС OTTPrime LIVE
+            КАРТА КАМЕР
           </span>
         </div>
         <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
-          <span>👆 Вращайте глобус мышью и нажимайте на светящиеся точки городов</span>
+          <span>Вращайте глобус и выберите точку</span>
         </div>
       </div>
 

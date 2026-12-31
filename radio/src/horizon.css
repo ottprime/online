@@ -70,3 +70,62 @@
 @media(max-width:800px){.hz-table,.hz-world+.hz-body main .grid.sm\:grid-cols-2.lg\:grid-cols-3{grid-template-columns:minmax(0,1fr)}.hz-top nav{position:static;transform:none;gap:15px}.hz-mark{font-size:13px;gap:2px}.hz-mark span{font-size:16px}.hz-top nav button{font-size:13px}.hz-top{height:62px}.hz-tools{padding:6px}.hz-nav{gap:20px;font-size:13px;padding:14px 0}.hz-line{flex-wrap:wrap;gap:8px}.hz-line>*{height:42px;font-size:13px;padding:0 12px}.hz-line label{flex-basis:100%}.hz-line select{flex:1}.hz-feature{width:100%;padding:22px 0}.hz-feature h1{font-size:clamp(31px,7vw,46px);max-width:68%}.hz-feature p{font-size:12px;max-width:65%;white-space:nowrap}.hz-orbit{min-height:238px}.hz-world{min-height:160px}.hz-world .hz-feature p{white-space:normal}.hz-dial,.hz-world .hz-dial{top:39%;right:5%;width:26%}.hz-label svg{width:24px}.hz-actions{gap:9px;margin-top:22px}.hz-actions button{width:40px;height:40px}.hz-list{padding:14px}.hz-listhead h2{font-size:18px}.hz-listhead button{font-size:11px}.hz-row button:first-child{gap:9px}.hz-row{height:64px}.hz-row b{font-size:14px}.hz-row button:last-child{padding:9px}.hz-row button>small{display:none}.hz-body main{padding-top:10px}}
 @media(max-width:390px){.hz-top nav{gap:10px}.hz-top nav button{font-size:12px}.hz-actions .hz-listen{padding:0 17px}.hz-row em{display:none}}
 
+
+.hz .orbit-directory{display:grid;min-width:0;gap:18px;padding:24px 30px;background:linear-gradient(145deg,#07172eef,#061124f5);border:1px solid var(--line);border-radius:24px}
+.hz .orbit-tools,.hz .orbit-tools label,.hz .orbit-switch,.hz .orbit-filters,.hz .orbit-caption,.hz .orbit-item{display:flex;align-items:center;gap:12px;min-width:0}
+.hz .orbit-tools label,.hz .orbit-tools select,.hz .orbit-player,.hz .orbit-switch{height:46px;color:#dcf1ff;background:#0a2141;border:1px solid #8cc9ff40;border-radius:12px;padding:0 15px;font-size:14px}
+.hz .orbit-tools label{flex:1}
+.hz .orbit-tools input{flex:1;min-width:0;outline:none}
+.hz .orbit-tools label:focus-within{border-color:var(--gold)}
+.hz .orbit-tools select{max-width:210px}
+.hz .orbit-player{display:grid;place-items:center;color:var(--gold);font-weight:750}
+.hz .orbit-switch{padding:4px;gap:4px;justify-self:start}
+.hz .orbit-switch button,.hz .orbit-filters button{padding:8px 14px;white-space:nowrap;font-size:13px;font-weight:650;border-radius:9px}
+.hz .orbit-switch button[aria-pressed=true]{color:#091829;background:#ffbf40}
+.hz .orbit-filters{overflow:auto;scrollbar-width:thin;scrollbar-color:#325682 transparent;gap:3px;padding-bottom:7px}
+.hz .orbit-filters button{color:#c6def8;border:1px solid transparent}
+.hz .orbit-filters button[aria-pressed=true]{background:#183c64;color:#fff;border-color:#76c2ff66}
+.hz .orbit-filters button:hover,.hz .orbit-item a:hover,.hz .orbit-clear{color:var(--gold)}
+.hz .orbit-caption{justify-content:space-between;color:var(--ice);font-size:13px}
+.hz .orbit-caption b{color:#fff;font-size:19px}
+.hz .orbit-rows,.hz .orbit-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;min-width:0}
+.hz .orbit-item{border-top:1px solid var(--line);text-align:left;padding:15px 3px;color:#d9ecff;min-height:79px}
+.hz .orbit-item:hover{background:#226baa18;color:#fff}
+.hz .orbit-item em,.hz .orbit-place>small{font:12px monospace;letter-spacing:1px;color:#85accc}
+.hz .orbit-item>span,.hz .orbit-item a:first-of-type{flex:1;min-width:0}
+.hz .orbit-item b,.hz .orbit-item small{display:block;overflow-wrap:anywhere;line-height:1.35}
+.hz .orbit-item b{font-size:16px}
+.hz .orbit-item small{margin-top:5px;font-size:12px;color:var(--ice)}
+.hz .orbit-item svg{flex-shrink:0;color:#ffca66}
+.hz .orbit-item a:has(svg){display:grid;place-items:center;min-width:36px;min-height:42px}
+.hz .orbit-item a:has(svg):hover{background:#ffffff16;border-radius:10px}
+.hz .orbit-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:18px}
+.hz .orbit-photos .orbit-item{position:relative;display:block;padding:0;border:0;align-self:start}
+.hz .orbit-photos img{width:100%;aspect-ratio:1.7;object-fit:cover;border-radius:14px;margin-bottom:12px;background:#102743}
+.hz .orbit-photos svg{position:absolute;top:10px;right:10px;background:#00132ccc;padding:8px;width:34px;height:34px;border-radius:50%}
+.hz .orbit-map{align-items:center;gap:20px}
+.hz .orbit-place h2{font-size:clamp(23px,3vw,40px);font-weight:800;line-height:1.13;margin:14px 0}
+.hz .orbit-place p{color:#b4d2ec;margin:8px auto}
+.hz .orbit-place button{padding:12px 20px;background:#ffbf40;color:#001227;border-radius:24px;font-weight:bold;margin-top:12px}
+.hz .orbit-full{background:radial-gradient(ellipse at 50% 110%,#4084cd88,transparent 58%),linear-gradient(0deg,#020918dd,#02091888),url('./../public/globe/earth-night.jpg') center/cover!important}
+.hz .orbit-full button[class*="bg-violet-500"]{color:#09172a;background:#ffbf40}
+.hz .hz-row button:last-child[aria-pressed=true]{color:var(--gold)}
+.hz .hz-top nav button{min-height:40px}
+@media(max-width:850px){
+.hz .orbit-rows,.hz .orbit-map{grid-template-columns:minmax(0,1fr)}
+.hz .orbit-tools{flex-wrap:wrap;gap:8px}
+.hz .orbit-tools label{flex-basis:100%}
+.hz .orbit-tools select{flex:1;min-width:0;max-width:none;padding:0 8px}
+.hz .orbit-switch button{font-size:12px;padding:8px}
+.hz .orbit-caption{align-items:flex-start;flex-direction:column;gap:6px}
+.hz .orbit-directory,.hz .hz-world+.hz-body main>section.orbit-directory{padding:15px;gap:13px}
+.hz .orbit-item{gap:9px;padding:12px 0}
+.hz .orbit-item b{font-size:14px}
+.hz .orbit-item em{display:none}
+.hz .orbit-item a:has(svg){min-width:32px}
+.hz .hz-world .hz-feature h1{font-size:clamp(24px,7vw,42px)}
+.hz .hz-world .hz-feature p{max-width:63%}
+.hz .hz-world .hz-dial{top:48%}
+}
+@media(max-width:410px){.hz .orbit-switch{width:100%;justify-content:space-around}.hz .orbit-tools select{flex-basis:110px}.hz .orbit-player{font-size:12px;padding:0 9px}}
+
