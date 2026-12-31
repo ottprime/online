@@ -124,7 +124,7 @@ export const WebcamsView: React.FC<WebcamsViewProps> = ({ onOpenAdmin }) => {
 
 
   const current=filteredWebcams.find(x=>x.id===selectedCity?.id)||filteredWebcams[0]
-  const pts=useMemo(()=>filteredWebcams,[filteredWebcams.map(x=>x.id).join('|')])
+  const pts=React.useMemo(()=>filteredWebcams,[filteredWebcams.map(x=>x.id).join('|')])
   const pick=(city:WebcamCity)=>setSelectedCity(city)
   return <section className="orbit-directory">
     <WindyCams/>
