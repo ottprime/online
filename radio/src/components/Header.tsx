@@ -246,29 +246,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Matrix LED Running Marquee Ticker */}
-        <div className={`relative overflow-hidden bg-black/90 border border-violet-500/30 rounded-xl px-2.5 py-1 ${currentStation ? 'flex' : 'hidden md:flex'} items-center gap-2 shadow-[inset_0_0_12px_rgba(96,65,216,0.15)]`}>
-          <div className="flex items-center gap-1.5 shrink-0 px-1.5 py-0.5 rounded bg-violet-950/80 border border-violet-500/40 text-violet-400 font-mono text-[10px] font-bold uppercase tracking-wider">
-            <span className={`w-1.5 h-1.5 rounded-full ${isPlaying ? 'bg-violet-400 animate-ping' : 'bg-zinc-500'}`} />
-            <span>LIVE:</span>
-          </div>
-
-          <div className="flex-1 overflow-hidden whitespace-nowrap">
-            <div className="animate-matrix-ticker font-mono text-[11px] text-cyan-400 font-medium tracking-wide">
-              {currentStation
-                ? `♫ ${currentStation.name.toUpperCase()} » ${(currentTrackTitle || liveFallbackLabel(currentStation)).toUpperCase()} •`
-                : `♫ OTTPrime Radio ${appVersion} • РАДИО СО ВСЕГО МИРА • ЖАНРЫ, СТРАНЫ И НАСТРОЕНИЯ • БЕЗ РЕКЛАМЫ •`}
-            </div>
-          </div>
-
-          {isPlaying && (
-            <div className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-cyan-400 shrink-0">
-              <Volume2 className="w-3 h-3 animate-pulse" />
-              <span>320K</span>
-            </div>
-          )}
-        </div>
-
         {/* Filters Group Row (Hidden on Webcams, TV, Info tabs to keep clear view) */}
         {!(currentTab === 'webcams' || currentTab === 'tv' || currentTab === 'info' || currentTab === 'apps' || currentTab === 'globe') && (
           <div className="flex items-center justify-between gap-2 overflow-x-auto pb-0.5 scrollbar-none animate-fade-in">

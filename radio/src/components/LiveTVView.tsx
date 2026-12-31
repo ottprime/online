@@ -116,7 +116,7 @@ export const LiveTVView: React.FC = () => {
           custom: true,
         }));
       const all = [...custom, ...c.tv].filter(tvChannelAllowed);
-      setChannels(all); if(!all.length) {setCountry('');setTab('links');}
+      setChannels(all); if(!all.length) setTab('links');
       // Сначала показываем каналы страны пользователя, если они есть
       getMyCountry().then((mine) => {
         const hidden = hiddenCountrySet(settings, 'tv');
@@ -197,19 +197,26 @@ export const LiveTVView: React.FC = () => {
   );
   const links = OFFICIAL_LINKS.filter(
     (l) =>
-      (!country || country===l.country) && !hiddenTv.has(l.country) && (category === 'all' || l.category === category) && (!q.trim() || l.name.toLowerCase().includes(q.trim().toLowerCase()))
+      !hiddenTv.has(l.country) && (category === 'all' || l.category === category) && (!q.trim() || l.name.toLowerCase().includes(q.trim().toLowerCase()))
   );
 
+  const chip = (active: boolean) =>
+    `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border ${
+      active ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40' : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+    }`;
 
-  const options=tab==='links'?Array.from(new Set(OFFICIAL_LINKS.filter(l=>!hiddenTv.has(l.country)).map(l=>l.country))):countries.map(([cc])=>cc)
-  const switchTab=(v:'links'|'watch')=>{setCountry('');setCategory('all');setTab(v)}
   return (
-    <section className="orbit-directory">
-      <div className="orbit-tools">
-        <label><Search size={17}/><input value={q} aria-label="Название канала" placeholder="Название канала" onChange={e=>setQ(e.target.value)}/></label>
-        <select value={country} aria-label="Страна канала" onChange={e=>setCountry(e.target.value)}><option value="">Все страны</option>{options.map(cc=><option key={cc} value={cc}>{countryName(cc)}</option>)}</select>
-        <a className="orbit-player" href="https://ottprime.pages.dev/?player">Мои каналы ↗</a>
+    <div className="flex flex-col gap-5 animate-fade-in">
+      <div>
+        <a href="/?player" className="text-sm font-bold text-amber-300">Мои каналы в OTTPrime Web →</a>
+        <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+          <Tv className="w-6 h-6 text-cyan-400" /> Телеканалы мира
+        </h1>
+        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+          Только открытые бесплатные трансляции, которые телеканалы сами распространяют публично. Список проверяется каждый день.
+        </p>
       </div>
+
       {/* Встроенный плеер */}
       <div className={`${current ? '' : 'hidden'} rounded-3xl overflow-hidden border border-zinc-800 bg-black`}>
         <div className="relative aspect-video bg-black">
@@ -251,12 +258,50 @@ export const LiveTVView: React.FC = () => {
         )}
       </div>
 
+      {/* Вкладки */}
+      <div className="inline-flex p-1 rounded-2xl bg-zinc-900 border border-zinc-800 self-start">
+        {FEATURES.tvStreams && <button onClick={() => setTab('watch')} className={`px-4 py-2 rounded-xl text-xs font-bold ${tab === 'watch' ? 'bg-violet-500 text-zinc-950' : 'text-zinc-400'}`}>
+          Смотреть здесь {channels ? `(${list.length})` : ''}
+        </button>}
+        <button onClick={() => setTab('links')} className={`px-4 py-2 rounded-xl text-xs font-bold ${tab === 'links' ? 'bg-violet-500 text-zinc-950' : 'text-zinc-400'}`}>
+          Официальные эфиры ({OFFICIAL_LINKS.length})
+        </button>
+      </div>
 
-      {FEATURES.tvStreams&&list.length>0&&<div className="orbit-switch">
-       <button aria-pressed={tab==='watch'} onClick={()=>switchTab('watch')}>Смотреть здесь · {list.length}</button>
-       <button aria-pressed={tab==='links'} onClick={()=>switchTab('links')}>Официальные сайты</button>
-      </div>}
-      <div className="orbit-filters">{(tab==='watch'?categories:['all',...Array.from(new Set(OFFICIAL_LINKS.map(l=>l.category)))]).map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='all'?'Все каналы':CATEGORY_RU[c]||c}</button>)}</div>
+      {/* Фильтры */}
+      <div className="flex flex-col gap-2">
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Название канала…"
+            className="w-full bg-zinc-900 text-sm text-white pl-10 pr-4 py-2.5 rounded-2xl border border-zinc-800 focus:border-cyan-400 focus:outline-none"
+          />
+        </div>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {(tab === 'watch' ? categories : ['all', 'news', 'music', 'science', 'outdoor', 'sport']).map((c) => (
+            <button key={c} onClick={() => setCategory(c)} className={chip(category === c)}>
+              {CATEGORY_RU[c]}
+            </button>
+          ))}
+        </div>
+        {tab === 'watch' && countries.length > 1 && (
+          <select
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            className="self-start bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-white px-3 py-2"
+          >
+            <option value="">🌍 Все страны</option>
+            {countries.map(([cc, n]) => (
+              <option key={cc} value={cc}>
+                {flag(cc)} {countryName(cc)} ({n})
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
       {tab === 'watch' && (
         <>
           {!channels ? (
@@ -278,7 +323,7 @@ export const LiveTVView: React.FC = () => {
                   }`}
                 >
                   <div className="relative aspect-video rounded-xl bg-zinc-950 flex items-center justify-center overflow-hidden mb-2">
-                    {ch.logo ? (
+                    {false && ch.logo ? (
                       <LiteImg src={ch.logo} alt="" loading="lazy" referrerPolicy="no-referrer" className="max-w-[70%] max-h-[70%] object-contain" />
                     ) : (
                       <Tv className="w-8 h-8 text-zinc-600" />
@@ -304,17 +349,35 @@ export const LiveTVView: React.FC = () => {
         </>
       )}
 
+      {tab === 'links' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {links.map((l) => (
+            <div key={l.name} className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col gap-3">
+              <div>
+                <div className="text-sm font-bold text-white">{l.name}</div>
+                <div className="text-[11px] text-zinc-400">
+                  {flag(l.country)} {countryName(l.country)} · {CATEGORY_RU[l.category]}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <a href={l.website} target="_blank" rel="noreferrer" className="flex-1 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5" /> Официальный сайт
+                </a>
+                {l.youtube && (
+                  <a href={l.youtube} target="_blank" rel="noreferrer" className="flex-1 py-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                    <Youtube className="w-3.5 h-3.5" /> YouTube
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {tab==='links'&&<>
-       <div className="orbit-caption"><b>Эфиры · {links.length}</b><span>Трансляция откроется у вещателя</span></div>
-       <div className="orbit-rows">{links.map((l,i)=><div className="orbit-item" key={l.name}>
-         <em>{String(i+1).padStart(2,'0')}</em>
-         <a href={l.website} target="_blank" rel="noreferrer"><b>{l.name}</b><small>{countryName(l.country)} · {CATEGORY_RU[l.category]}</small></a>
-         {l.youtube&&<a href={l.youtube} aria-label={l.name+' на YouTube'} target="_blank" rel="noreferrer"><Youtube size={20}/></a>}
-         <a href={l.website} aria-label={'Открыть '+l.name} target="_blank" rel="noreferrer"><ExternalLink size={17}/></a>
-       </div>)}</div>
-       {!links.length&&<button className="orbit-clear" onClick={()=>{setQ('');switchTab('links')}}>Нет совпадений · Сбросить фильтры</button>}
-      </>}
-    </section>
-  )
-}
+      <p className="text-[11px] text-zinc-500 leading-relaxed">
+        Трансляции принадлежат их правообладателям и показываются с их официальных публичных серверов. OTTPrime Radio не хранит и не
+        ретранслирует видео. Каталог: открытая база iptv-org. Заметили проблему с каналом — напишите нам в Telegram, мы уберём его.
+      </p>
+    </div>
+  );
+};

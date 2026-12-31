@@ -1,0 +1,26 @@
+name: OTTPrime catalogue
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: write
+concurrency: catalogue
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node radio/scripts/build-catalog.mjs
+      - name: Save public directory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node -e "if(!require('./radio/public/catalog.json').tv.length)process.exit(1)"
+          git add radio/public/catalog.json radio/public/geo.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=OTTPrime -c user.email=ottprime@users.noreply.github.com commit -m 'Refresh OTTPrime public directory'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
