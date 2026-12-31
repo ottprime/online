@@ -22,6 +22,7 @@ star)
   ;;
 radio)
   cd radio
+  node scripts/build-catalog.mjs --initial
   npm ci --no-audit --no-fund --ignore-scripts
   npm run build
   test -s dist/index.html

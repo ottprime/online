@@ -647,7 +647,9 @@ const groups=safe('эксклюзив',buildExclusive,prev.exclusive||[]);
 const geoJob=safe('глобус',buildGeo,null);
 if(process.argv.includes('--initial')){
  const [tv,exclusive]=await Promise.all([tvJob,groups,geoJob]);
- await fs.writeFile(OUT,JSON.stringify({generatedAt:new Date().toISOString(),tv,exclusive,deadLinks:[],artists:{},series:[],curated:[],dead:[]}));
+ const curated=await safe('подборки',()=>buildCurated(exclusive),[]);
+ console.log('Directory',tv.length,exclusive.length,curated.length);
+ await fs.writeFile(OUT,JSON.stringify({generatedAt:new Date().toISOString(),tv,exclusive,deadLinks:[],artists:{},series:[],curated,dead:[]}));
  process.exit(0);
 }
 const catalog = {
