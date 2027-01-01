@@ -278,7 +278,7 @@ async function buildSeries() {
 
 // ---------- 3. Телеканалы ----------
 // Только тематики, которые обычно вещаются открыто и легально (без фильмов/спорта по подписке)
-const TV_CATEGORIES = new Set(['news', 'music', 'documentary', 'science', 'weather', 'travel', 'outdoor', 'education', 'culture', 'kids', 'business', 'religious', 'lifestyle', 'cooking']);
+const TV_CATEGORIES = new Set(['general','sports','entertainment','animation','family','movies','series','public','legislative','classic','comedy','auto','shop','news', 'music', 'documentary', 'science', 'weather', 'travel', 'outdoor', 'education', 'culture', 'kids', 'business', 'religious', 'lifestyle', 'cooking']);
 // Крупные CDN, через которые вещают сами телеканалы
 const OFFICIAL_CDN = ['akamaized.net', 'akamaihd.net', 'akamai.net', 'edgesuite.net', 'edgekey.net', 'cloudfront.net', 'llnwi.net', 'llnwd.net', 'fastly.net', 'b-cdn.net', 'cdn77.org', 'cdnvideo.ru', 'ngenix.net', 'amagi.tv', 'wurl.tv', 'wurl.com', 'pluto.tv', 'tubi.video', 'brightcove.net', 'jwplayer.com', 'dailymotion.com', 'vimeocdn.com', 'cdn.jwplayer.com', 'ottera.tv', 'samsungtvplus.com'];
 
@@ -319,7 +319,7 @@ async function buildTv() {
   for (const s of streams) {
     const ch = chMap.get(s.channel);
     if (!ch || blocked.has(ch.id) || ch.is_nsfw || ch.closed || ch.replaced_by) continue;
-    if (!ch.categories?.some((c) => TV_CATEGORIES.has(c))) continue;
+    if (ch.categories?.length && !ch.categories.some((c) => TV_CATEGORIES.has(c))) continue;
     if (s.referrer || s.user_agent) continue; // требует подмены заголовков — не для нас
     if ((s.labels || []).some((l) => /geo|not 24/i.test(l))) continue;
     if (!s.url?.startsWith('https://') || !/\.m3u8(\?|$)/i.test(s.url)) continue;

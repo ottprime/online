@@ -1,3 +1,4 @@
+import './receiver.css';
 import {Space} from './Space'
 import { ChevronLeft as HPrev, ChevronRight as HNext, Search as HSearch, AudioLines as HAudio, Menu as HMenu, Heart as HHeart, Pause as HPause, Play as HPlay, Shuffle as HShuffle, Moon as HMoon, Earth as HEarth } from 'lucide-react'
 import { CountryModal as HorizonCountry } from './components/CountryModal'
@@ -355,6 +356,8 @@ function RadioApp() {
   }, [loadStations, searchQuery]);
 
   // Filter stations and prepend custom stations on top ("OTTPrime Choice")
+  const [editorPicks,setEditorPicks]=useState<Station[]>([]);
+  useEffect(()=>{loadCatalog().then(c=>setEditorPicks(c.featuredRadio||[]))},[]);
   const displayedStations = useMemo(() => {
     let list: Station[] = [];
 
@@ -362,7 +365,7 @@ function RadioApp() {
       list = [...favorites];
     } else {
       // Prepend matching custom stations at the very beginning
-      const activeCustom = customStations.filter((s) => {
+      const activeCustom = [...editorPicks,...customStations].filter((s) => {
         if (selectedCountry && s.countrycode?.toUpperCase() !== selectedCountry.toUpperCase()) {
           return false;
         }
@@ -414,7 +417,7 @@ function RadioApp() {
     currentTab,
     favorites,
     stations,
-    customStations,
+    editorPicks,customStations,
     selectedCountry,
     searchQuery,
     bitrateFilter,
@@ -538,17 +541,27 @@ function RadioApp() {
       <div>{(['ru','en','de'] as const).map(l=><button key={l} onClick={()=>setLanguage(l)}>{l.toUpperCase()}</button>)}</div>
      </div>
     </div>}
-    {currentTab==='popular'&&<section className="hz-orbit">
+    {currentTab==='popular'&&<section className="hz-orbit receiver">
+     <div className="receiver-dial" aria-label="Быстрый выбор станции">
+       <svg viewBox="-200 -200 400 400" aria-hidden="true">
+        <circle r="178" fill="none" stroke="#698ebf" strokeOpacity=".35"/>
+        {Array.from({length:180},(_,i)=><path key={i} transform={'rotate('+i*2+')'} d={'M0 -170v'+(i%15===0?19:i%5===0?11:5)} stroke={i%15===0?'#ffbf57':'#94cae9'} opacity={i%5===0?1:.55}/>)}
+        <g transform={'rotate('+((dial<0?0:dial)%6*60)+')'}><path d="M0 -189V-143" stroke="#ffbf57" strokeWidth="3"/><circle cy="-178" r="5" fill="#ffbf57"/></g>
+       </svg>
+       <div className="receiver-core"><span>{tune&&playing(tune)?'ON AIR':'OTT'}</span><b>{dial<0?'FM':String(dial%6+1).padStart(2,'0')}</b></div>
+       {displayedStations.slice(0,6).map((st,i)=><button type="button" key={st.stationuuid} title={st.name} aria-label={'Слушать '+st.name} onClick={()=>{turn(i);listen(st)}} style={{left:(50+31*Math.sin(i*Math.PI/3))+'%',top:(50-31*Math.cos(i*Math.PI/3))+'%'}}>{'0'+(i+1)}</button>)}
+     </div>
 
      <div className="hz-feature">
-      <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'OTTPrime'}</small>
-      <h1>{tune?.name||'Радио'}</h1>
+      <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'Выберите волну'}</small>
+      <h1>{tune?.name||'Радио Земли'}</h1>
       <p>{[tune&&locationName(tune),tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||(catalogCount?'В каталоге Radio Browser — '+catalogCount.toLocaleString('ru-RU')+' станций':'Радиостанции со всего мира')}</p>
+      <div className="receiver-wave" aria-hidden="true">{Array.from({length:96},(_,i)=><i key={i} style={{height:(6+Math.abs(Math.sin(i*.22)*Math.cos(i*.79))*36)+'px',animationDelay:(-i*.09)+'s',animationPlayState:tune&&playing(tune)?'running':'paused'}}/>)}</div>
       <div className="hz-actions">
        <button className="hz-listen" disabled={!tune&&!displayedStations.length} onClick={()=>tune?listen(tune):handlePlayFirstStation()}>{tune&&playing(tune)?<HPause size={16} fill="currentColor"/>:<HPlay size={16} fill="currentColor"/>}{tune&&playing(tune)?'Пауза':'Слушать'}</button>
        <button aria-label="Предыдущая станция" onClick={()=>turn(n=>Math.max(0,Math.max(0,n)+displayedStations.length-1))}><HPrev/></button>
        <button aria-label="Следующая станция" onClick={()=>turn(n=>n+1)}><HNext/></button>
-       <button className="random" onClick={handleRandom}><HShuffle size={18}/>Мне повезёт</button>
+       <button className="random" onClick={handleRandom}><HShuffle size={18}/>Случайная станция</button>
       </div>
      </div>
     </section>}
@@ -584,7 +597,7 @@ function RadioApp() {
           /></div>}
     {!isAir&&<section className="hz-orbit hz-world">
 
- <div className="hz-feature"><h1>{area}</h1><p>{currentTab==='tv'?'Официальные эфиры телеканалов мира':'Откройте город на интерактивном глобусе'}</p></div>
+ <div className="hz-feature"><h1>{area}</h1><p>{currentTab==='tv'?'Выберите канал для просмотра на этой странице':'Откройте город на интерактивном глобусе'}</p></div>
  </section>}
  <div className="hz-body">
 
@@ -705,7 +718,36 @@ function RadioApp() {
           {/* TAB: POPULAR */}
           {currentTab === 'popular' && (
             <div className="flex flex-col gap-8">
-              <MobileHome
+              {/* Station Grid */}
+              <div className="mt-2 scroll-mt-24" id="station-list">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <span className="text-base font-bold text-white">
+                    {selectedCountry
+                      ? `${getCountryFlag(selectedCountry)} Станции: ${COUNTRIES.find((c) => c.code.toUpperCase() === selectedCountry.toUpperCase())?.name || selectedCountry}`
+                      : 'В эфире по всему миру'}{' '}
+                    <span className="text-zinc-400 font-semibold text-sm">({displayedStations.length})</span>
+                  </span>
+                  <ListFilters
+                    country={selectedCountry}
+                    onCountry={setSelectedCountry}
+                    query={searchQuery}
+                    onQuery={setSearchQuery}
+                    onGenre={(g) => g && handleSelectGenre(g)}
+                  />
+                </div>
+
+                <StationGrid
+                  stations={displayedStations}
+                  currentStation={currentStation}
+                  isPlaying={isPlaying}
+                  isLoading={isLoadingStations}
+                  isFavorite={isFavorite}
+                  onPlayStation={playStation}
+                  onToggleFavorite={toggleFavorite}
+                  onResetFilters={handleResetFilters}
+                />
+                {pager}
+              </div><details className="receiver-extra"><summary>Подборки, жанры и недавние эфиры</summary><div className="flex flex-col gap-6">              <MobileHome
                 title={settings.appTitle}
                 featured={featured}
                 currentStation={currentStation}
@@ -754,35 +796,7 @@ function RadioApp() {
                 />
               </div>
 
-              {/* Station Grid */}
-              <div className="mt-2 scroll-mt-24" id="station-list">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <span className="text-base font-bold text-white">
-                    {selectedCountry
-                      ? `${getCountryFlag(selectedCountry)} Станции: ${COUNTRIES.find((c) => c.code.toUpperCase() === selectedCountry.toUpperCase())?.name || selectedCountry}`
-                      : '🌍 Популярные станции мира'}{' '}
-                    <span className="text-zinc-400 font-semibold text-sm">({displayedStations.length})</span>
-                  </span>
-                  <ListFilters
-                    country={selectedCountry}
-                    onCountry={setSelectedCountry}
-                    query={searchQuery}
-                    onQuery={setSearchQuery}
-                    onGenre={(g) => g && handleSelectGenre(g)}
-                  />
-                </div>
-
-                <StationGrid
-                  stations={displayedStations}
-                  currentStation={currentStation}
-                  isPlaying={isPlaying}
-                  isLoading={isLoadingStations}
-                  isFavorite={isFavorite}
-                  onPlayStation={playStation}
-                  onToggleFavorite={toggleFavorite}
-                  onResetFilters={handleResetFilters}
-                />
-                {pager}
+</div></details><div>
               </div>
             </div>
           )}

@@ -1,0 +1,17 @@
+.hz .receiver{min-height:clamp(340px,34vw,510px);isolation:isolate}
+.hz .receiver-dial{position:absolute;width:min(38%,460px);aspect-ratio:1;right:2%;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 50% 50%,#08162c 0 42%,#23476b9e 43%,#061328cb 45% 59%,#649bc12e 60%,transparent 66%);box-shadow:inset 0 0 60px #69c5fa17}
+.receiver-dial svg{width:100%;height:100%;position:absolute}
+.receiver-core,.receiver-dial button{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.receiver-core{left:50%;top:50%;display:grid;place-items:center;color:#ffca68;letter-spacing:.18em;font:600 11px monospace}
+.receiver-core b{letter-spacing:-.08em;color:#e7f8ff;font:700 clamp(38px,5vw,76px)/1.1 system-ui}
+.hz .receiver-dial button{font:500 clamp(13px,1.3vw,20px) monospace;border-radius:100%;width:14%;aspect-ratio:1;display:grid;place-items:center;color:#def3ff;background:#0b223d;border:1px solid #6696b988}
+.hz .receiver-dial button:is(:hover,:focus-visible){background:#ffc355;color:#081327;box-shadow:0 0 35px #ffc35570}
+.hz .receiver-wave{display:flex;align-items:center;gap:2px;height:48px;width:min(100%,440px);margin:18px 0}
+.hz .receiver-wave i{width:2px;flex:1;background:currentColor;color:#95dcff;box-shadow:none;border-radius:3px;margin:0;animation:radioPulse 1.2s ease-in-out infinite alternate}
+.hz .receiver-wave i:nth-child(n+60){color:#ffc35f}
+@keyframes radioPulse{to{transform:scaleY(.25)}}
+.hz .receiver-extra summary{padding:18px 0;border-block:1px solid #87b5dc38;cursor:pointer;color:#b9daf7;font-weight:600}
+.hz #station-list{margin-top:0}
+.hz .receiver .hz-feature{padding:26px 0}
+@media(max-width:740px){.hz .receiver{min-height:265px}.hz .receiver .hz-feature{width:100%}.hz .receiver .hz-feature h1,.hz .receiver .hz-feature p{width:63%}.hz .receiver .hz-feature h1{font-size:clamp(28px,7vw,46px)}.hz .receiver-dial{right:-2%;width:39%;top:35%;z-index:2}.hz .receiver-dial button{width:21%;font-size:11px}.receiver-core b{font-size:19px}.receiver-core{font-size:7px}.hz .receiver-wave{width:59%;margin:7px 0}.hz .receiver-wave i{min-width:0}.hz .receiver .hz-actions{display:flex;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.hz .receiver-wave i{animation:none}}

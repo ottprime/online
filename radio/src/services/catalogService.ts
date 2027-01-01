@@ -32,6 +32,7 @@ export interface Catalog {
   artists: Record<string, Station[]>;
   series: Station[];
   tv: CatalogTvChannel[];
+  featuredRadio?: Station[];
   deadLinks: string[];
   exclusive?: { id: string; name: string; note: string; stations: Station[] }[];
   curated?: CuratedList[];
@@ -47,7 +48,24 @@ export function loadCatalog(): Promise<Catalog> {
     promise = fetch(`${DATA_BASE}catalog.json?d=${new Date().toISOString().slice(0, 13)}`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : EMPTY))
       .then((j) => ({ ...EMPTY, ...j }))
-      .then((c) => {
+      .then(async (c) => {
+        try {
+          const res=await fetch('https://api.ottprime.workers.dev/v1/media',{signal:AbortSignal.timeout(4500)});
+          if(res.ok){
+            const items: {id:string;kind:string;name:string;country:string;category:string;url:string;enabled:boolean}[]=await res.json();
+            const tv=new Map(c.tv.map((v:CatalogTvChannel)=>[v.id,v] as const));
+            c.featuredRadio=[];
+            for(const i of items){
+              if(i.kind==='tv'){
+                tv.delete(i.id);
+                if(i.enabled)tv.set(i.id,{id:i.id,name:i.name,country:i.country,categories:[i.category],stream:i.url,quality:'',website:'',logo:''});
+              }
+              if(i.kind==='radio'&&i.enabled)c.featuredRadio.push({stationuuid:i.id,name:i.name,url:i.url,url_resolved:i.url,tags:i.category,countrycode:i.country});
+            }
+            c.tv=Array.from(tv.values());
+          }
+        } catch { /* Offline clients keep the bundled catalogue. */ }
+
         if (Array.isArray(c.dead)) setDeadStations(c.dead);
         return c;
       })
