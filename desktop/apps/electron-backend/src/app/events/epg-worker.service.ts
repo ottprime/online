@@ -1,3 +1,4 @@
+import { accountService } from '../account/ipc';
 import { epgLogger } from '../util/epg-logger';
 import {
     epgSourceGeneration,
@@ -385,7 +386,6 @@ export class EpgWorkerService {
         }
         if (force) this.fetchedUrls.delete(url);
         if (url.startsWith('https://api.ottprime.workers.dev/v1/catalog/')) {
-            const { accountService } = await import('../account/ipc');
             const { data } = await accountService().readDirectoryPlaylist(url);
             if (this.cancelIfRetired(url, generation, importId)) return 'cancelled';
             workerOptions = Object.assign({},workerOptions,{managedXml:data});
