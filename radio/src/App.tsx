@@ -319,8 +319,6 @@ function RadioApp() {
       if (currentTab === 'genres') {
         const targetGenre = activeGenreDetail || selectedGenre;
         tagToUse = targetGenre.tag || undefined;
-      } else if (currentTab === 'search') {
-        nameToUse = searchQuery.trim() || undefined;
       }
 
       // If user typed in search bar regardless of current tab, prioritize search
