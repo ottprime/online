@@ -1,3 +1,4 @@
+import { accountService } from '../account/ipc';
 import { decodePlaylistBytes } from './playlist-text-decoding';
 import type { Playlist } from '@ottprime/shared/interfaces';
 import {
@@ -93,7 +94,7 @@ export async function fetchPlaylistFromUrl(
     const performanceCapture = options.performanceCapture;
     const userAgent = options.userAgent?.trim() || undefined;
     const request = async () => url.startsWith('https://api.ottprime.workers.dev/v1/catalog/')
-        ? (await import('../account/ipc')).accountService().readDirectoryPlaylist(url)
+        ? accountService().readDirectoryPlaylist(url)
         :
         requestWithValidatedRedirects<string>(
             url,
