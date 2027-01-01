@@ -31,6 +31,6 @@ delete config.dmg.background
 config.dmg.writeUpdateInfo=false
 config.win.icon=config.mac.icon=config.dmg.icon=path.resolve('dist/icon.png')
 config.afterPack=path.resolve('tools/packaging/electron-after-pack.cjs')
-require(path.join(root,'node_modules/sharp'))('../star/brand/ottprime.png').resize(1024,1024,{fit:'contain',background:'#03091b'}).png().toFile('dist/icon.png').then(()=>{
+require(path.join(root,'node_modules/sharp'))('../star/brand/ottprime.png').resize(1024,1024,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png().toFile('dist/icon.png').then(()=>{
  fs.writeFileSync('dist/ottprime-builder.json',JSON.stringify(config,null,2))
 })

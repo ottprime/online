@@ -172,8 +172,8 @@ def syncStrings = tasks.register('syncStrings', Exec) {
 def syncBrand = tasks.register('syncBrand', Sync) {
     from(new File(root, 'brand/ottprime.png')) { rename { 'ottprime_icon.png' } }
     // The logo alone, for the screen shown while the engine starts.
-    from(new File(root, 'brand/ottprime.png')) { rename { 'splash_logo.png' } }
-    from(new File(root, 'brand/ottprime.png')) { rename { 'banner.png' } }
+    from(new File(root, 'brand/blank.png')) { rename { 'splash_logo.png' } }
+    from(new File(root, 'brand/banner.png')) { rename { 'banner.png' } }
     into(new File(generated, 'res/drawable-nodpi'))
 }
 tasks.named('preBuild') { dependsOn syncExtension, syncManifests, syncStrings, syncBrand }

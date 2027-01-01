@@ -32,6 +32,7 @@ radio)
   ./node_modules/.bin/cap add android
   python3 scripts/android-tv-patch.py 1
   python3 scripts/android-native-patch.py
+  python3 scripts/brand-android.py
   cd android
   bash gradlew --no-daemon :app:assembleDebug
   test -s app/build/outputs/apk/debug/app-debug.apk

@@ -122,7 +122,7 @@ export const OTTPrimeLogo: React.FC<OTTPrimeLogoProps> = ({
   return (
     <div
       onClick={handleClick}
-      className={`group relative flex items-center justify-center shrink-0 rounded-full bg-black border p-0 overflow-hidden select-none transition-all duration-300 ${animationClasses} ${
+      className={`group relative flex items-center justify-center shrink-0 bg-transparent p-0 overflow-visible select-none transition-all duration-300 ${animationClasses} ${
         allowUpload
           ? 'cursor-pointer hover:border-cyan-400 hover:scale-105 hover:shadow-[0_0_35px_rgba(31,206,235,0.6)]'
           : ''
@@ -154,7 +154,7 @@ export const OTTPrimeLogo: React.FC<OTTPrimeLogoProps> = ({
         <img
           src={activeLogo}
           alt="OTTPrime Radio Logo"
-          className="w-full h-full object-cover rounded-full"
+          className="w-full h-full object-contain"
         />
       ) : (
         <OTTPrimeGlobeSvg size={pixelSizes} />

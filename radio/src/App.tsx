@@ -26,7 +26,7 @@ import { AppsView } from './components/AppsView';
 const LiteGeography = React.lazy(() => import('../lite/Geography'));
 const GlobeView = React.lazy(() => import('./components/GlobeView').then((m) => ({ default: m.GlobeView })));
 import { UpdateBanner } from './components/UpdateBanner';
-import { IntroSplash } from './components/IntroSplash';
+
 import { useCustomStations } from './hooks/useCustomStations';
 import { broadcastPage, fetchStations, fetchGenreStations, fetchCatalogStats, fetchStationsByUuids } from './services/radioApi';
 import { MobileHome } from './components/MobileHome';
