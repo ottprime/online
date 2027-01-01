@@ -1,8 +1,3 @@
-/**
- * Синхронизация избранного и сохранённых треков между устройствами через мини-сервер.
- * Правило: побеждает более свежая версия (так корректно переносятся и удаления).
- */
-import { api, hasApi, userSession } from './apiService';
 import { FAVORITES_STORAGE_KEY } from '../hooks/useFavorites';
 import { PLAYLISTS_KEY } from '../hooks/usePlaylists';
 
@@ -32,52 +27,79 @@ export function markLocalChanged() {
   } catch {}
 }
 
-export async function syncNow(opts: { mergeFirst?: boolean } = {}): Promise<'pulled' | 'pushed' | 'merged' | 'skip'> {
-  const { token } = userSession.get();
-  if (!hasApi() || !token) return 'skip';
-  const server = await api<{ favorites?: any[]; recognizedTracks?: any[]; playlists?: any[]; updatedAt?: number }>('/sync/data', { token });
-  const localPl = readArr(PLAYLISTS_KEY);
-  const localFav = readArr(FAVORITES_STORAGE_KEY);
-  const localTracks = readArr(TRACKS_KEY);
-  const localUpdated = num(LOCAL_UPDATED_KEY);
-  const serverUpdated = server.updatedAt || 0;
-
-  const apply = (fav: any[], tracks: any[], pls?: any[]) => {
-    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(fav));
-    localStorage.setItem(TRACKS_KEY, JSON.stringify(tracks));
-    // плейлисты: только если сервер их уже хранит (старая версия сервера их не знает — локальные не трогаем)
-    if (Array.isArray(pls)) localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(pls));
-    window.dispatchEvent(new CustomEvent('OTTPrime_favorites_changed'));
-    window.dispatchEvent(new CustomEvent('OTTPrime_playlists_changed'));
-  };
-  const push = async (fav: any[], tracks: any[], pls: any[] = readArr(PLAYLISTS_KEY)) => {
-    const r = await api<{ updatedAt: number }>('/sync/data', { method: 'PUT', body: { favorites: fav, recognizedTracks: tracks, playlists: pls }, token });
-    localStorage.setItem(LOCAL_UPDATED_KEY, String(r.updatedAt));
-  };
-
-  let result: 'pulled' | 'pushed' | 'merged';
-  if (opts.mergeFirst) {
-    // Первый вход на устройстве: объединяем, ничего не теряя
-    const uniq = (arr: any[], key: (x: any) => string) => {
-      const seen = new Set<string>();
-      return arr.filter((x) => x && !seen.has(key(x)) && seen.add(key(x)));
-    };
-    const fav = uniq([...(server.favorites || []), ...localFav], (s) => s.stationuuid);
-    const tracks = uniq([...(server.recognizedTracks || []), ...localTracks], (t) => `${t.artist}|${t.title}`.toLowerCase());
-    const pls = uniq([...(server.playlists || []), ...localPl], (p) => p.id);
-    apply(fav, tracks, pls);
-    await push(fav, tracks, pls);
-    result = 'merged';
-  } else if (serverUpdated > localUpdated) {
-    apply(server.favorites || [], server.recognizedTracks || [], server.playlists);
-    localStorage.setItem(LOCAL_UPDATED_KEY, String(serverUpdated));
-    result = 'pulled';
-  } else {
-    await push(localFav, localTracks);
-    result = 'pushed';
-  }
-  localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
-  return result;
+import {unlockWithPassword,encryptSecret,decryptSecret} from './primeVault.js'
+type Active={token:string;login:string;dataKey:Uint8Array}
+let active:Active|null=null
+let known=-1
+let changed=0
+let pending=Promise.resolve()
+export function radioLogin(){return active?.login||''}
+async function request(path:string,body?:unknown,account?:Active){
+ const headers:Record<string,string>={}
+ if(body)headers['Content-Type']='application/json'
+ if(account)headers.Authorization='Bearer '+account.token
+ const r=await fetch('https://api.ottprime.workers.dev/v1/'+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)})
+ if(!r.ok){
+  if(r.status===401&&account&&account===active){active.dataKey.fill(0);active=null}
+  throw Error(r.status===401?'Проверьте логин и пароль или войдите заново.':r.status===409?'Библиотека изменилась. Повторите синхронизацию.':'Не удалось синхронизировать библиотеку.')
+ }
+ return r.json()
 }
+export async function connectRadio(login:string,password:string){
+ const r=await request('auth/login',{login:login.trim(),password,device:{kind:'web',name:'OTTPrime Radio'}})
+ const dataKey=await unlockWithPassword(r.keys,password)
+ active={login:r.account.login,token:r.token,dataKey}
+ known=-1;changed=0
+ await syncNow({mergeFirst:true})
+}
+export async function logoutRadio(){
+ const session=active
+ active=null;session?.dataKey.fill(0)
+ if(session)await request('auth/logout',{},session)
+}
+type Result='pulled'|'pushed'|'merged'|'skip'
+export function syncNow(opts:{mergeFirst?:boolean}={}):Promise<Result>{
+ const who=active
+ const task=pending.then(()=>who&&who===active?sync(who,opts.mergeFirst===true):'skip' as const)
+ pending=task.then(()=>{},()=>{})
+ return task
+}
+async function sync(who:Active,first:boolean):Promise<Result>{
+ const raw=await request('radio/library',undefined,who)
+ if(who!==active)return 'skip'
+ const server:any=raw.cipher?await decryptSecret(who.dataKey,raw.cipher):{}
+ if(who!==active)return 'skip'
+ const before=num(LOCAL_UPDATED_KEY)
+ const remoteChanged=known!==raw.revision
+ const localChanged=before!==changed
+ if(!first&&!remoteChanged&&!localChanged)return 'skip'
+ const merge=first||known<0||(localChanged&&remoteChanged)
+ const local={favorites:readArr(FAVORITES_STORAGE_KEY),playlists:readArr(PLAYLISTS_KEY),recognizedTracks:readArr(TRACKS_KEY)}
+ const combine=(a:any[],b:any[],key:(x:any)=>string)=>Array.from(new Map([...a,...b].map(x=>[key(x),x])).values())
+ const data=merge?{
+  favorites:combine(server.favorites||[],local.favorites,s=>s.stationuuid),
+  playlists:combine(server.playlists||[],local.playlists,p=>p.id),
+  recognizedTracks:combine(server.recognizedTracks||[],local.recognizedTracks,t=>t.artist+'|'+t.title)
+ }:remoteChanged?server:local
+ let rev=raw.revision
+ if(merge||localChanged){
+  const cipher=await encryptSecret(who.dataKey,data)
+  if(who!==active)return 'skip'
+  const saved=await request('radio/library',{revision:rev,cipher},who)
+  rev=saved.revision
+ }
+ if(who!==active)return 'skip'
+ if(num(LOCAL_UPDATED_KEY)!==before){known=-1;return 'skip'}
+ if(merge||remoteChanged){
+  localStorage.setItem(FAVORITES_STORAGE_KEY,JSON.stringify(data.favorites||[]))
+  localStorage.setItem(PLAYLISTS_KEY,JSON.stringify(data.playlists||[]))
+  localStorage.setItem(TRACKS_KEY,JSON.stringify(data.recognizedTracks||[]))
+  window.dispatchEvent(new CustomEvent('OTTPrime_favorites_changed'))
+  window.dispatchEvent(new CustomEvent('OTTPrime_playlists_changed'))
+ }
+ known=rev;changed=before
+ localStorage.setItem(LAST_SYNC_KEY,String(Date.now()))
+ return merge?'merged':remoteChanged?'pulled':'pushed'
+}
+export const lastSyncAt=()=>num(LAST_SYNC_KEY)
 
-export const lastSyncAt = () => num(LAST_SYNC_KEY);

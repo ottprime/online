@@ -5,9 +5,9 @@ import { useFavorites, saveFavorites } from '../hooks/useFavorites';
 import { useAudio } from '../context/AudioPlayerContext';
 import { useOTTPrimeSettings } from '../context/OTTPrimeSettingsContext';
 import { fetchStationsByUuids } from '../services/radioApi';
-import { api, hasApi, userSession } from '../services/apiService';
-import { syncNow, lastSyncAt } from '../services/syncService';
-import { LogIn, LogOut, UserPlus, RefreshCw, Loader2, Trash2 } from 'lucide-react';
+
+import { syncNow, lastSyncAt, connectRadio, radioLogin, logoutRadio } from '../services/syncService';
+import { LogIn } from 'lucide-react';
 
 const RECOGNIZED_TRACKS_KEY = 'OTTPrime_recognized_tracks_v1';
 const IMPORT_HASH = 'fav=';
@@ -56,7 +56,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({ onClose }) => {
   const { favorites } = useFavorites();
   const { recognizedTracks } = useAudio();
   const { settings } = useOTTPrimeSettings();
-  const [tab, setTab] = useState<'account' | 'link' | 'file'>(hasApi() ? 'account' : 'link');
+  const [tab, setTab] = useState<'account' | 'link' | 'file'>('account');
   const [status, setStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -187,7 +187,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({ onClose }) => {
         </div>
 
         <div className="mx-5 mt-4 p-1 rounded-2xl bg-zinc-900 border border-zinc-800 flex gap-1">
-          {hasApi() && tabBtn('account', <LogIn className="w-4 h-4" />, 'Аккаунт')}
+          {tabBtn('account', <LogIn className="w-4 h-4" />, 'Аккаунт')}
           {tabBtn('link', <QrCode className="w-4 h-4" />, 'QR / ссылка')}
           {tabBtn('file', <FileText className="w-4 h-4" />, 'Файл копии')}
         </div>
@@ -280,108 +280,35 @@ export const SyncModal: React.FC<SyncModalProps> = ({ onClose }) => {
 };
 
 /** Вход по логину и паролю: избранное одинаково на всех устройствах */
-const AccountPanel: React.FC<{ onStatus: (m: string) => void }> = ({ onStatus }) => {
-  const [session, setSession] = useState(userSession.get());
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [login, setLogin] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const input = 'w-full text-sm py-2.5 px-3.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-400 focus:outline-none text-white';
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api<{ token: string; login: string }>(mode === 'login' ? '/sync/login' : '/sync/register', { body: { login, password } });
-      userSession.set(r.token, r.login);
-      setSession({ token: r.token, login: r.login });
-      await syncNow({ mergeFirst: true });
-      onStatus(mode === 'login' ? 'Вход выполнен, избранное синхронизировано' : 'Аккаунт создан, избранное сохранено');
-      setPassword('');
-    } catch (err: any) {
-      setError(err?.message || 'Ошибка');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (session.token) {
-    const last = lastSyncAt();
-    return (
-      <div className="space-y-3">
-        <div className="p-4 rounded-2xl bg-violet-500/10 border border-violet-500/30">
-          <div className="text-xs text-violet-300">Вы вошли как</div>
-          <div className="text-lg font-bold text-white">{session.login}</div>
-          <div className="text-[11px] text-zinc-400 mt-1">
-            Избранное синхронизируется автоматически. {last ? `Последняя синхронизация: ${new Date(last).toLocaleString('ru-RU')}` : ''}
-          </div>
-        </div>
-        <button
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const r = await syncNow();
-              onStatus(r === 'pulled' ? 'Загружено с сервера' : 'Сохранено на сервере');
-            } catch (e: any) {
-              onStatus(e?.message || 'Ошибка синхронизации');
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className="w-full py-3 rounded-xl bg-violet-500 text-zinc-950 text-xs font-bold flex items-center justify-center gap-2"
-        >
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Синхронизировать сейчас
-        </button>
-        <button
-          onClick={() => {
-            userSession.set(null, null);
-            setSession({ token: null, login: null });
-          }}
-          className="w-full py-3 rounded-xl bg-zinc-800 text-white text-xs font-bold flex items-center justify-center gap-2"
-        >
-          <LogOut className="w-4 h-4" /> Выйти (избранное останется на устройстве)
-        </button>
-        <button
-          onClick={async () => {
-            if (!confirm('Удалить аккаунт и все данные на сервере? Избранное на этом устройстве останется.')) return;
-            try {
-              await api('/sync/account', { method: 'DELETE', token: session.token });
-              userSession.set(null, null);
-              setSession({ token: null, login: null });
-              onStatus('Аккаунт удалён');
-            } catch (e: any) {
-              onStatus(e?.message || 'Ошибка');
-            }
-          }}
-          className="w-full py-2.5 rounded-xl text-cyan-300 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-cyan-500/10"
-        >
-          <Trash2 className="w-4 h-4" /> Удалить аккаунт
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-3">
-      <p className="text-xs text-zinc-400 leading-relaxed">Без почты и телефона: придумайте логин и пароль. Войдите с тем же логином на другом устройстве — избранное появится там.</p>
-      <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
-        <button type="button" onClick={() => setMode('login')} className={`py-2 rounded-lg text-xs font-bold ${mode === 'login' ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}>
-          Вход
-        </button>
-        <button type="button" onClick={() => setMode('register')} className={`py-2 rounded-lg text-xs font-bold ${mode === 'register' ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}>
-          Регистрация
-        </button>
-      </div>
-      <input className={input} value={login} onChange={(e) => setLogin(e.target.value)} placeholder="Логин" autoComplete="username" autoCapitalize="none" />
-      <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === 'register' ? 'Пароль (от 6 символов)' : 'Пароль'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
-      {error && <p className="text-xs text-cyan-400">{error}</p>}
-      <button type="submit" disabled={busy} className="w-full py-3 rounded-xl bg-violet-500 text-zinc-950 text-sm font-bold flex items-center justify-center gap-2">
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : mode === 'login' ? <LogIn className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-        {mode === 'login' ? 'Войти' : 'Создать аккаунт'}
-      </button>
-      <p className="text-[11px] text-zinc-500">Пароль хранится на сервере в зашифрованном виде (PBKDF2). Аккаунт можно удалить в любой момент.</p>
-    </form>
-  );
-};
+const AccountPanel: React.FC<{ onStatus: (m:string)=>void }> = ({onStatus})=>{
+ const [busy,setBusy]=useState(false)
+ const [error,setError]=useState('')
+ const [name,setName]=useState(radioLogin())
+ const [updated,setUpdated]=useState(lastSyncAt())
+ const run=async(action:()=>Promise<unknown>,message:string)=>{
+  setBusy(true);setError('')
+  try{await action();onStatus(message);setUpdated(lastSyncAt())}
+  catch(e){setError(e instanceof Error?e.message:'Повторите вход')}
+  finally{setName(radioLogin());setBusy(false)}
+ }
+ const field='w-full rounded-xl border border-white/20 p-3 bg-black/30 text-white'
+ return <section className="space-y-4">
+  <h3 className="text-xl font-bold">{name||'Аккаунт OTTPrime'}</h3>
+  {name?<><p>Избранное, плейлисты и распознанные треки · {updated?new Date(updated).toLocaleString('ru-RU'):'Ожидание синхронизации'}</p>
+   <button className={field} disabled={busy} onClick={()=>run(()=>syncNow(),'Синхронизация завершена')}>Обновить</button>
+   <button className={field} disabled={busy} onClick={()=>run(logoutRadio,'Вы вышли')}>Выйти и оставить локальную копию</button>
+  </>:<form className="space-y-3" onSubmit={e=>{
+    e.preventDefault()
+    const f=new FormData(e.currentTarget)
+    e.currentTarget.reset()
+    void run(()=>connectRadio(String(f.get('login')),String(f.get('password'))),'Библиотека синхронизирована')
+   }}>
+   <p>Войдите с логином плеера. Местное избранное, плейлисты и распознанные треки объединятся с данными аккаунта и останутся на этом устройстве после выхода.</p>
+   <input required className={field} name="login" autoComplete="username" placeholder="Логин"/>
+   <input required className={field} name="password" autoComplete="current-password" type="password" placeholder="Пароль"/>
+   <button className="w-full rounded-xl py-3 bg-amber-300 text-black font-bold" disabled={busy}>{busy?'Подключение…':'Войти и объединить'}</button>
+   <a className="block text-sky-300" href="https://ottprime.pages.dev/?account" target="_blank" rel="noopener">Регистрация и восстановление доступа</a>
+  </form>}
+  {error&&<p role="alert" className="text-amber-300">{error}</p>}
+ </section>
+}
