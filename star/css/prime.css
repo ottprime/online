@@ -1,0 +1,2 @@
+.prime-directory{display:flex;gap:.7em;align-items:center;flex-wrap:wrap;padding:1em;background:radial-gradient(ellipse at 86% 150%,#388ada 0,#0d2548 45%,#050b19 86%);border-radius:1em;color:white;border:1px solid #ffffff20;margin-bottom:1em}
+.prime-directory p{width:100%;margin:0}.prime-directory button:first-child{background:#ffca58;color:#081327;font-weight:700}.prime-directory button:focus-visible{outline:3px solid #64ccff}

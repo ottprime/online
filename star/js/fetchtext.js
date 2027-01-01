@@ -1,3 +1,4 @@
+import { directoryHeaders } from './prime-directory.js';
 // @ts-check
 // A long text download — an M3U playlist, an XMLTV guide — read a piece at
 // a time as it arrives, and gunzipped on the way when it is gzip.
@@ -31,7 +32,7 @@ export async function streamText(url, { signal, onText, onProgress }) {
   try {
     let res;
     try {
-      res = await fetch(url, { signal: both, cache: 'no-store', credentials: 'omit' });
+      res = await fetch(url, { ...await directoryHeaders(url),signal: both, cache: 'no-store', credentials: 'omit' });
     } catch (err) { throw fetchError(err); }
     if (res.status === 401 || res.status === 403 || res.status === 512) throw new ApiError('auth', t('m3u.denied', { status: res.status }));
     if (!res.ok) throw new ApiError('http', t('api.status', { status: res.status }));
