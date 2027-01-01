@@ -44,7 +44,17 @@ val dataModule = module {
         val trust = tv.own.owntv.core.network.ExtraTrustAnchors(
             androidContext().resources.openRawResource(tv.own.owntv.core.R.raw.isrg_extra_roots),
         )
+        val primeStore = get<tv.own.owntv.core.account.AccountStore>()
+        val primeCatalogPath = Regex("/v1/catalog/[a-f0-9-]{36}")
         OkHttpClient.Builder()
+            .addNetworkInterceptor { chain ->
+                val request = chain.request()
+                val u = request.url
+                val access = if (request.method == "GET" && u.isHttps && u.host == "api.ottprime.workers.dev"
+                    && u.port == 443 && primeCatalogPath.matches(u.encodedPath)) primeStore.session.value?.token else null
+                chain.proceed(if (access == null) request else request.newBuilder()
+                    .header("Authorization", "Bearer " + access).build())
+            }
             .connectTimeout(15, TimeUnit.SECONDS)  // fast fail on dead host
             .readTimeout(20, TimeUnit.SECONDS)    // detect mid-sync disconnect quickly
             .writeTimeout(20, TimeUnit.SECONDS)

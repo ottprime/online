@@ -382,6 +382,7 @@ class AccountService(
             var records = pullRecords(t)
             if (dk != null && takeInbox(t, dk, records)) records = pullRecords(t)
             val pulled = applyProfiles(serverProfiles)
+            records = includePrimeDirectory(t, serverProfiles, records)
             val (added, updated, removed) = applySources(records, dk)
             unmixProfiles(serverProfiles)
             applySharing(serverProfiles, records)
@@ -466,6 +467,36 @@ class AccountService(
         return seen.size
     }
 
+    // Server-controlled sources are never pushed back as editable account records.
+    private suspend fun includePrimeDirectory(t: String, server: JSONArray, records: Map<String, JSONObject>): Map<String, JSONObject> {
+        val result = records.filterKeys { !it.startsWith("prime_") }.toMutableMap()
+        val profiles = (0 until server.length()).map { server.getJSONObject(it) }
+        val main = profiles.firstOrNull { it.optBoolean("isMain") } ?: profiles.firstOrNull() ?: return result
+        val directory = try { api.arr("/v1/catalog", t) } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            return result
+        }
+        val valid = Regex("[0-9a-f-]{36}")
+        val entries = (0 until directory.length()).map { directory.getJSONObject(it) }
+        val guides = entries.filter { it.optString("kind") == "epg" }.associateBy { it.optString("id") }
+        val base = AccountConfig.API_BASE + "/v1/catalog/"
+        for (item in entries) {
+            val uuid = item.optString("id")
+            if (!valid.matches(uuid) || item.optString("kind") !in setOf("stream", "playlist")) continue
+            val guide = item.optString("epgId")
+            val id = "prime_" + uuid
+            val data = JSONObject().put("type", "m3u").put("name", item.getString("title"))
+            if (valid.matches(guide) && guides.containsKey(guide)) data.put("epgUrl", base + guide)
+            result[id] = JSONObject().put("id", id).put("kind", "source").put("data", data)
+                .put("profileId", main.getString("id")).put("rev", item.getInt("revision"))
+        }
+        for (id in store.sourceLinks.keys) {
+            if (id.startsWith("prime_") && id !in result)
+                result[id] = JSONObject().put("id", id).put("kind", "source").put("deleted", true)
+        }
+        return result
+    }
+
     private suspend fun applySources(records: Map<String, JSONObject>, dk: ByteArray?): Triple<Int, Int, Int> {
         val links = store.sourceLinks.toMutableMap()
         val profileLinks = store.profileLinks
@@ -484,7 +515,9 @@ class AccountService(
             val lid = profileLinks[sid] ?: continue
             val rev = r.optInt("rev")
             val data = r.optJSONObject("data") ?: JSONObject()
-            val secret = r.optString("secret").ifBlank { null }?.let { s ->
+            val secret = if (id.startsWith("prime_")) {
+                JSONObject().put("url", AccountConfig.API_BASE + "/v1/catalog/" + id.removePrefix("prime_") + "?format=m3u&v=" + rev)
+            } else r.optString("secret").ifBlank { null }?.let { s ->
                 if (dk == null) null else runCatching { JSONObject(AccountCrypto.decryptSecret(dk, s)) }.getOrNull()
             } ?: if (r.optString("secret").isBlank()) JSONObject() else null
             val local = link?.let { sourceDao.getById(it.localId) }
@@ -745,6 +778,7 @@ class AccountService(
             for (s in sourceDao.observeForProfile(lid).first()) {
                 val rec = SourceRecords.toRecord(s) ?: continue
                 val existing = byLocal[s.id]
+                if (existing?.key?.startsWith("prime_") == true) continue
                 val fp = SourceRecords.fingerprint(s)
                 if (existing != null && existing.value.fingerprint == fp) continue
                 if (existing == null && links.values.any { it.localId == s.id }) continue
@@ -760,6 +794,7 @@ class AccountService(
             }
         }
         for ((id, link) in links.toMap()) {
+            if (id.startsWith("prime_")) continue
             if (id in pending || link.rev == 0) continue
             if (sourceDao.getById(link.localId) == null) {
                 changes.put(JSONObject().put("id", id).put("profileId", link.profileServerId).put("kind", "source").put("deleted", true).put("baseRev", link.rev))
