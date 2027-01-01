@@ -134,6 +134,10 @@ export class AccountApi {
         return this.call<AccountKeyBundle>('GET', '/v1/keys', undefined, token);
     }
 
+    directory(token: string) {
+        return this.call<Array<{id:string;title:string;kind:string;revision:number}>>('GET','/v1/catalog',undefined,token);
+    }
+
     profiles(token: string) {
         return this.call<AccountProfile[]>('GET', '/v1/profiles', undefined, token);
     }

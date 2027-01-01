@@ -366,6 +366,18 @@ export class AccountService {
         }
     }
 
+    async readDirectoryPlaylist(url: string) {
+        if (!/^https:\/\/api\.ottprime\.workers\.dev\/v1\/catalog\/[a-f0-9-]{36}\?format=m3u&v=\d+$/.test(url))
+            throw Error('Invalid managed playlist');
+        const access = await this.store.token();
+        if (!access) throw Error('Sign in to OTTPrime');
+        const res = await fetch(url,{headers:{Authorization:'Bearer '+access},redirect:'error',signal:AbortSignal.timeout(20000)});
+        if (!res.ok) throw Error('Playlist unavailable');
+        const data = Buffer.from(await res.arrayBuffer());
+        if (data.length > 16*1024*1024) throw Error('Playlist too large');
+        return {data};
+    }
+
     async sync(snapshot: SyncSnapshot) {
         await this.store.load();
         const token = await this.store.token();

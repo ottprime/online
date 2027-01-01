@@ -144,6 +144,7 @@ export async function runSync(
     let more = true;
     while (more) {
         const page = await api.getSync(token, cursor);
+        page.records = page.records.filter(item=>!item.id.startsWith('prime_'));
         pulled.push(...page.records);
         pulledProfiles.push(...page.profiles);
         cursor = page.cursor;
@@ -316,9 +317,28 @@ export async function runSync(
     const linkByRecord = new Map(links.map((link) => [link.recordId, link]));
     const localById = new Map(snapshot.sources.map((source) => [source.localId, source]));
 
+    const managed = new Map<string,string>();
+    if (['win32','darwin'].includes(process.platform)) {
+        const entries=await api.directory(token).catch(()=>null);
+        if(Array.isArray(entries)){
+            for(const item of entries){
+                if(!/^[a-f0-9-]{36}$/.test(item.id)||!['stream','playlist'].includes(item.kind))continue;
+                const id='prime_'+item.id;
+                managed.set(id,'https://api.ottprime.workers.dev/v1/catalog/'+item.id+'?format=m3u&v='+item.revision);
+                pulled.push({id,profileId:mainServerId,kind:'source',data:{type:'m3u',name:item.title},
+                    secret:null,rev:item.revision,updatedAt:Date.now(),deleted:false});
+            }
+            for(const link of links){
+                if(link.recordId.startsWith('prime_')&&!managed.has(link.recordId))
+                    pulled.push({id:link.recordId,kind:'source',profileId:mainServerId,data:{},secret:null,
+                        rev:link.rev+1,updatedAt:Date.now(),deleted:true});
+            }
+        }
+    }
+
     for (const record of pulled.filter((item) => item.kind === 'source')) {
         stats.pulledSources += 1;
-        const secret = await readSecret(dataKey, record.secret);
+        const secret = managed.has(record.id) ? {url:managed.get(record.id)!} : await readSecret(dataKey, record.secret);
         if (secret === null) log(`source ${record.id}: secret did not open`);
         const linked = linkByRecord.get(record.id);
         if (linked) linked.profileId = record.profileId;
@@ -376,7 +396,7 @@ export async function runSync(
         if (known && known.rev === record.rev && (known.fingerprint === fingerprint || known.fresh)) {
             continue;
         }
-        const localNewer = matched.updatedAt > record.updatedAt && fingerprint !== sourceFingerprint(decoded);
+        const localNewer = !managed.has(record.id) && matched.updatedAt > record.updatedAt && fingerprint !== sourceFingerprint(decoded);
         if (localNewer) {
             const adopted: SourceLink = {
                 recordId: record.id,
@@ -419,6 +439,7 @@ export async function runSync(
 
     for (const source of snapshot.sources) {
         const link = linkByLocal.get(source.localId);
+        if (link?.recordId.startsWith('prime_') || source.url?.startsWith('https://api.ottprime.workers.dev/v1/catalog/')) continue;
         if (link && appliedSourceIds.has(link.recordId)) continue;
         const fingerprint = sourceFingerprint(source);
         if (link && link.fingerprint === fingerprint) {
@@ -462,6 +483,7 @@ export async function runSync(
     }
 
     for (const link of [...linkByLocal.values()]) {
+        if (link.recordId.startsWith('prime_')) continue;
         if (localById.has(link.localId)) continue;
         if (appliedSourceIds.has(link.recordId)) continue;
         if (!link.rev) continue; // never reached the server

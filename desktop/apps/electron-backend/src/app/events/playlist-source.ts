@@ -92,7 +92,9 @@ export async function fetchPlaylistFromUrl(
 ): Promise<Playlist> {
     const performanceCapture = options.performanceCapture;
     const userAgent = options.userAgent?.trim() || undefined;
-    const request = () =>
+    const request = async () => url.startsWith('https://api.ottprime.workers.dev/v1/catalog/')
+        ? (await import('../account/ipc')).accountService().readDirectoryPlaylist(url)
+        :
         requestWithValidatedRedirects<string>(
             url,
             {
