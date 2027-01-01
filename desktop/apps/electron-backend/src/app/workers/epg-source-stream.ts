@@ -18,6 +18,7 @@ const loggerLabel = '[EPG Worker]';
 
 /** Trust options plus the main-process verdict on a local file. */
 export type EpgWorkerFetchOptions = ElectronBridgeTrustOptions & {
+    managedXml?: Uint8Array;
     /**
      * Set by `EpgWorkerService.startFetch` only after the main-process
      * authorizer allowed the path (native picker or native confirmation).
@@ -46,6 +47,13 @@ export async function openEpgSourceStream(
     url: string,
     options: EpgWorkerFetchOptions = {}
 ): Promise<Readable> {
+    if(url.startsWith('https://api.ottprime.workers.dev/v1/catalog/')){
+        if (!options.managedXml) throw Error('OTTPrime guide unavailable');
+        const output=new PassThrough();
+        pipeline(Readable.from([Buffer.from(options.managedXml)]),createOptionalEpgGunzip(),output,
+            error=>{if(error)output.destroy(error);});
+        return output;
+    }
     const localPath = resolveLocalEpgSourcePath(url);
     if (localPath) {
         if (options.allowLocalFile !== true) {

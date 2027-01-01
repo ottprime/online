@@ -367,7 +367,7 @@ export class AccountService {
     }
 
     async readDirectoryPlaylist(url: string) {
-        if (!/^https:\/\/api\.ottprime\.workers\.dev\/v1\/catalog\/[a-f0-9-]{36}\?format=m3u&v=\d+$/.test(url))
+        if (!/^https:\/\/api\.ottprime\.workers\.dev\/v1\/catalog\/[a-f0-9-]{36}\?format=(?:m3u|xmltv)&v=\d+$/.test(url))
             throw Error('Invalid managed playlist');
         const access = await this.store.token();
         if (!access) throw Error('Sign in to OTTPrime');

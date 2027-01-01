@@ -561,6 +561,8 @@ function classify(meta: PlaylistMeta): LocalSource | null {
 function fieldsFromSource(source: LocalSource, current: Playlist, secrets: boolean): Partial<Playlist> {
     const next: Partial<Playlist> = { title: source.name, updateDate: source.updatedAt };
     if (source.epgUrl) next.manualEpgUrls = [source.epgUrl];
+    else if(source.url?.startsWith('https://api.ottprime.workers.dev/v1/catalog/'))
+        next.manualEpgUrls=(current.manualEpgUrls||[]).filter(url=>!url.startsWith('https://api.ottprime.workers.dev/v1/catalog/'));
     if (source.type === 'm3u' && source.url) next.url = source.url;
     if (source.type === 'xtream') {
         next.serverUrl = source.url;

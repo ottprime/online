@@ -325,7 +325,10 @@ export async function runSync(
                 if(!/^[a-f0-9-]{36}$/.test(item.id)||!['stream','playlist'].includes(item.kind))continue;
                 const id='prime_'+item.id;
                 managed.set(id,'https://api.ottprime.workers.dev/v1/catalog/'+item.id+'?format=m3u&v='+item.revision);
-                pulled.push({id,profileId:mainServerId,kind:'source',data:{type:'m3u',name:item.title},
+                pulled.push({id,profileId:mainServerId,kind:'source',data:{type:'m3u',name:item.title,
+                    ...((guide)=>guide?{epgUrl:'https://api.ottprime.workers.dev/v1/catalog/'+guide.id+'?format=xmltv&v='+guide.revision}:{})(
+                      entries.find(e=>e.kind==='epg'&&e.id===item.epgId&&/^[a-f0-9-]{36}$/.test(e.id))
+                    )},
                     secret:null,rev:item.revision,updatedAt:Date.now(),deleted:false});
             }
             for(const link of links){
@@ -393,7 +396,7 @@ export async function runSync(
         }
         const fingerprint = sourceFingerprint(matched);
         const known = linkByLocal.get(matched.localId);
-        if (known && known.rev === record.rev && (known.fingerprint === fingerprint || known.fresh)) {
+        if ((!managed.has(record.id) || matched.epgUrl===decoded.epgUrl) && known && known.rev === record.rev && (known.fingerprint === fingerprint || known.fresh)) {
             continue;
         }
         const localNewer = !managed.has(record.id) && matched.updatedAt > record.updatedAt && fingerprint !== sourceFingerprint(decoded);

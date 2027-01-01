@@ -135,7 +135,7 @@ export class AccountApi {
     }
 
     directory(token: string) {
-        return this.call<Array<{id:string;title:string;kind:string;revision:number}>>('GET','/v1/catalog',undefined,token);
+        return this.call<Array<{id:string;title:string;kind:string;epgId?:string|null;revision:number}>>('GET','/v1/catalog',undefined,token);
     }
 
     profiles(token: string) {

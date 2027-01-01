@@ -187,6 +187,10 @@ public class HttpFetcher {
     }
 
     /** Reads a body that is too large to hold: a programme guide is parsed while it arrives. */
+    public interface CatalogGuide {
+        void read(String url, Cancellation cancellation, BodyReader reader) throws ProviderException;
+    }
+    public static volatile CatalogGuide catalogGuide;
     public interface BodyReader {
         void read(InputStream body, long declaredLength) throws IOException;
     }
@@ -194,6 +198,11 @@ public class HttpFetcher {
     public void stream(String url, Map<String, String> headers, int timeoutMs, Cancellation cancellation,
                        BodyReader reader) throws ProviderException {
         try {
+            if(url.startsWith("https://api.ottprime.workers.dev/v1/catalog/")){
+                if(catalogGuide==null)throw new ProviderException(401,"Sign in");
+                catalogGuide.read(url,cancellation,reader);
+                return;
+            }
             fetch(url, headers, timeoutMs, new RequestProgress(), cancellation, reader);
         } catch (ProviderException failure) {
             if (cancellation != null) cancellation.check();

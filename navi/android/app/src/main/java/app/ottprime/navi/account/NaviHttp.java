@@ -21,6 +21,20 @@ public final class NaviHttp {
         .followRedirects(false).followSslRedirects(false).build();
     private static volatile String session;
     static {
+        app.ottprime.navi.backend.HttpFetcher.catalogGuide = (url,cancel,reader) -> {
+            String access=session;
+            if(access==null || !url.matches("https://api[.]ottprime[.]workers[.]dev/v1/catalog/[a-f0-9-]{36}[?]format=xmltv&v=[0-9]+"))
+                throw new ProviderException(401,"Sign in");
+            if(cancel!=null)cancel.check();
+            Request req=new Request.Builder().url(url).header("Authorization",access).build();
+            try(Response reply=DIRECT.newCall(req).execute()){
+                okhttp3.ResponseBody body=reply.body();
+                if(!reply.isSuccessful() || body==null || body.contentLength()>16777216)
+                    throw new ProviderException(502,"Guide unavailable");
+                if(cancel!=null)cancel.check();
+                reader.read(body.byteStream(),body.contentLength());
+            }catch(IOException e){throw new ProviderException(502,"Guide unavailable");}
+        };
         WebBackend.directoryReader = url -> {
             String access = session;
             if (access==null || !url.matches("https://api[.]ottprime[.]workers[.]dev/v1/catalog/[a-f0-9-]{36}[?]format=m3u&v=[0-9]+"))

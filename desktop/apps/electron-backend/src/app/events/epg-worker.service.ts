@@ -384,6 +384,12 @@ export class EpgWorkerService {
             shutdown = this.runtime.drainTerminations();
         }
         if (force) this.fetchedUrls.delete(url);
+        if (url.startsWith('https://api.ottprime.workers.dev/v1/catalog/')) {
+            const { accountService } = await import('../account/ipc');
+            const { data } = await accountService().readDirectoryPlaylist(url);
+            if (this.cancelIfRetired(url, generation, importId)) return 'cancelled';
+            workerOptions = Object.assign({},workerOptions,{managedXml:data});
+        }
         onWorkerStart();
         const activeFetch = runEpgFetch(url, workerOptions, {
             importId,
