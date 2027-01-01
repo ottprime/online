@@ -50,6 +50,8 @@ export const WindyCams: React.FC = () => {
   const [category, setCategory] = useState('');
   const [city, setCity] = useState('');
   const [cams, setCams] = useState<Cam[]>([]);
+  const generation = React.useRef(0);
+  const [nextOffset,setNextOffset] = useState(0);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<Cam | null>(null);
@@ -59,7 +61,8 @@ export const WindyCams: React.FC = () => {
     let active = true;
     setEnabled(null);
     getMyCountry().then((cc) => {
-      if (active) setCountry(cc && !hidden.has(cc) ? cc : 'DE');
+      const selected=new URLSearchParams(location.search).get('country')?.toUpperCase();
+      if(active) setCountry(selected && COUNTRY_CODES.includes(selected) && !hidden.has(selected) ? selected : cc && COUNTRY_CODES.includes(cc) && !hidden.has(cc) ? cc : 'DE');
     });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,6 +70,9 @@ export const WindyCams: React.FC = () => {
 
   const load = async (offset: number) => {
     if (!country) return;
+    const requestId=++generation.current;
+    if(!offset){setCams([]);setTotal(0);setNextOffset(0);setOpen(null);}
+    setEnabled(null);
     setLoading(true);
     try {
       const page = (off: number) => {
@@ -74,23 +80,21 @@ export const WindyCams: React.FC = () => {
         if (category) q.set('category', category);
         return api<{ total: number; webcams: Cam[] }>(`/webcams?${q}`,{base:"https://api.ottprime.workers.dev/v1"});
       };
-      // Сразу 3 страницы (до 150 камер), чтобы список городов был полнее
-      const offsets = offset ? [offset] : [0, 50, 100];
-      const pages = await Promise.allSettled(offsets.map(page));
-      const ok = pages.filter((p): p is PromiseFulfilledResult<{ total: number; webcams: Cam[] }> => p.status === 'fulfilled').map((p) => p.value);
-      if (!ok.length) throw new Error('no data');
+      const result = await page(offset);
+      if(requestId!==generation.current)return;
+      setNextOffset(offset+50);
       setEnabled(true);
-      setTotal(ok[0].total);
-      const fresh = ok.flatMap((p) => p.webcams);
+      setTotal(result.total);
+      const fresh = result.webcams;
       setCams((prev) => {
         const all = offset ? [...prev, ...fresh] : fresh;
         const seen = new Set<string>();
         return all.filter((c) => !seen.has(c.id) && seen.add(c.id));
       });
     } catch {
-      if (!offset) setEnabled(false);
+      if(requestId===generation.current)setEnabled(false);
     } finally {
-      setLoading(false);
+      if(requestId===generation.current)setLoading(false);
     }
   };
 
@@ -106,7 +110,7 @@ export const WindyCams: React.FC = () => {
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'));
   }, [cams]);
 
-  if (enabled === false) return null;
+
   const shown = cams.filter((c) => !hidden.has(c.countryCode) && (!city || c.city === city));
   const countries = COUNTRY_CODES.filter((c) => !hidden.has(c)).sort((a, b) => (ruNames?.of(a) || a).localeCompare(ruNames?.of(b) || b, 'ru'));
 
@@ -165,6 +169,7 @@ export const WindyCams: React.FC = () => {
         ))}
       </div>
 
+      {enabled===false && <button className="p-3 text-amber-300" onClick={()=>load(nextOffset)}>Не удалось загрузить камеры. Повторить</button>}
       {loading && !cams.length ? (
         <div className="py-10 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
@@ -188,8 +193,8 @@ export const WindyCams: React.FC = () => {
         </div>
       )}
 
-      {cams.length < total && cams.length < 1000 && (
-        <button onClick={() => load(cams.length)} disabled={loading} className="mt-4 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-semibold text-cyan-200">
+      {enabled && nextOffset < total && nextOffset <= 1000 && (
+        <button onClick={() => load(nextOffset)} disabled={loading} className="mt-4 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-semibold text-cyan-200">
           {loading ? 'Загружаем…' : `Показать ещё (всего ${total})`}
         </button>
       )}
