@@ -318,7 +318,7 @@ export async function runSync(
     const localById = new Map(snapshot.sources.map((source) => [source.localId, source]));
 
     const managed = new Map<string,string>();
-    if (['win32','darwin'].includes(process.platform)) {
+    if (['win32','darwin','android'].includes(process.platform)) {
         const entries=await api.directory(token).catch(()=>null);
         if(Array.isArray(entries)){
             for(const item of entries){

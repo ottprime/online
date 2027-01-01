@@ -17,7 +17,7 @@ async function request(path,body,access){
  if(!response.ok)throw Error('Не удалось подключиться. Повторите вход.');
  return response.json();
 }
-const root=document.querySelector('#prime-directory');
+const root=globalThis.document?.querySelector('#prime-directory');
 function control(text,fn){
  const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=text;b.onclick=fn;root.appendChild(b);return b;
 }

@@ -31,6 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * convention on the portal routes.
  */
 public class WebBackend {
+    public interface DirectoryReader { String read(String url) throws ProviderException; }
+    public static volatile DirectoryReader directoryReader;
 
     public static final int TIMEOUT_PLAYLIST_MS = 120_000;
     private static final int TIMEOUT_BACKGROUND_PLAYLIST_MS = 30_000;
@@ -220,7 +222,10 @@ public class WebBackend {
         String text;
         try {
             int timeout = "1".equals(query.get("background")) ? TIMEOUT_BACKGROUND_PLAYLIST_MS : TIMEOUT_PLAYLIST_MS;
-            text = (request == null ? fetcher.get(url, headers, timeout) : fetcher.get(url, headers, timeout, request)).body;
+            if (url.startsWith("https://api.ottprime.workers.dev/v1/catalog/")) {
+                if (directoryReader==null) throw new ProviderException(401,"Sign in");
+                text=directoryReader.read(url);
+            } else text = (request == null ? fetcher.get(url, headers, timeout) : fetcher.get(url, headers, timeout, request)).body;
             if (request != null) request.check();
         } catch (ProviderException e) {
             Map<String, Object> err = Json.object();
