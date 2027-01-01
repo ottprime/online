@@ -149,8 +149,8 @@
 5	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	baseRev
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	botUrl
 7	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	changes
-10	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	data
-10	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	deleted
+11	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	data
+11	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	deleted
 6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	device
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	deviceName
 4	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	devicePub
@@ -159,13 +159,13 @@
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	favorite
 1	technical	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	favorite apply: ${it.message}
 1	technical	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	favorites: ${it.message}
-33	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	id
+38	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	id
 2	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	inbox
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	inbox: ${it.javaClass.simpleName}
-5	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	isMain
+6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	isMain
 6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	keySalt
 6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	keys
-10	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	kind
+14	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	kind
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	label
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	link
 11	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	login
@@ -177,7 +177,7 @@
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	playlist_edit
 4	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	pollToken
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	profile picks: ${it.message}
-12	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	profileId
+13	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	profileId
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	profile_sources
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	ps_
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	ps_$sid
@@ -185,18 +185,18 @@
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	recover
 2	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	replaces
 2	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	resetToken
-9	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	rev
+10	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	rev
 5	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	secret
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	setting
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	settings: ${it.message}
 3	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	shareSources
-6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	source
+8	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	source
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	source reports: ${it.message}
 2	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	sources
 3	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	status
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	telegram
 6	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	token
-1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	type
+2	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	type
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	version
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	waiting
 1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	watched: ${it.message}
@@ -8402,3 +8402,23 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/diagnostic/LogExportServer.kt	text/plain
 3	protocol	player-core/src/main/java/tv/own/owntv/player/diagnostic/LogExportServer.kt	text/plain; charset=utf-8
 1	protocol	player-core/src/main/java/tv/own/owntv/player/diagnostic/LogExportServer.kt	token
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	url
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	name
+7	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	prime_
+1	uri	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	/v1/catalog
+1	regex	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	[0-9a-f-]{36}
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	epg
+2	uri	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	/v1/catalog/
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	stream
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	playlist
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	epgId
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	m3u
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	title
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	epgUrl
+1	json	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	revision
+1	uri	core/src/main/java/tv/own/owntv/core/account/AccountService.kt	?format=m3u&v=
+1	regex	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	/v1/catalog/[a-f0-9-]{36}
+1	json	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	GET
+1	uri	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	api.ottprime.workers.dev
+1	json	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	Authorization
+1	json	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	Bearer
