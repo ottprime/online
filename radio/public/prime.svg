@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 72" fill="none">
+<g transform="skewX(-7) translate(8)">
+<circle cx="30" cy="38" r="21" stroke="#ffbf3e" stroke-width="9"/>
+<path d="M5 51Q32 61 54 19Q41 58 8 56" fill="white"/>
+<path d="M25 25L43 36L25 47Z" fill="#fff"/>
+<path d="M63 18h39v10H88v32H77V28H63zm43 0h39v10h-14v32h-11V28h-14z" fill="#fff"/>
+<rect x="150" y="18" width="79" height="42" rx="9" fill="#ffbf3e"/>
+<text x="189" y="46" text-anchor="middle" fill="#04122c" font-family="Arial,sans-serif" font-weight="900" font-size="19">PRIME</text>
+</g></svg>

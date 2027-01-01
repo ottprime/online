@@ -28,7 +28,7 @@ const GlobeView = React.lazy(() => import('./components/GlobeView').then((m) => 
 import { UpdateBanner } from './components/UpdateBanner';
 import { IntroSplash } from './components/IntroSplash';
 import { useCustomStations } from './hooks/useCustomStations';
-import { fetchStations, fetchGenreStations, fetchCatalogStats, fetchStationsByUuids } from './services/radioApi';
+import { broadcastPage, fetchStations, fetchGenreStations, fetchCatalogStats, fetchStationsByUuids } from './services/radioApi';
 import { MobileHome } from './components/MobileHome';
 import { syncNow } from './services/syncService';
 import { getMyCountry } from './services/geoService';
@@ -146,6 +146,10 @@ function RadioApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [bitrateFilter, setBitrateFilter] = useState<BitrateFilter>('all');
+  const [offset,setOffset]=useState<number|null>(null)
+  const [loadingPage,pageBusy]=useState(false)
+  const [pageFailed,pageError]=useState(false)
+  const generation=React.useRef(0)
   const [stations, setStations] = useState<Station[]>([]);
   const [isLoadingStations, setIsLoadingStations] = useState(false);
   const [artistsCategory, setArtistsCategory] = useState<'all' | 'cis' | 'world' | 'ost'>('all');
@@ -266,7 +270,34 @@ function RadioApp() {
   }, []);
 
   // Load stations based on active tab and parameters
+  const pageOptions={limit:160,name:searchQuery.trim()||undefined,countrycode:selectedCountry||undefined}
+  async function nextPage(){
+    if(loadingPage||offset===null)return
+    const seq=generation.current
+    pageBusy(true)
+    try{
+      const data=await broadcastPage(pageOptions,offset)
+      if(seq!==generation.current)return
+      setStations(prev=>Array.from(new Map([...prev,...data.items].map(st=>[st.stationuuid,st])).values()))
+      setOffset(data.next);pageError(false)
+    }catch{if(seq===generation.current)pageError(true)}
+    finally{if(seq===generation.current)pageBusy(false)}
+  }
+  const pager=offset!==null&&<button className="hz-more" disabled={loadingPage} onClick={nextPage}>{loadingPage?'Загрузка…':pageFailed?'Повторить загрузку':'Ещё станции ↓'}</button>
   const loadStations = useCallback(async () => {
+    const seq=++generation.current
+    setOffset(null);pageBusy(false);pageError(false)
+    if(currentTab==='popular'||currentTab==='search'){
+      setIsLoadingStations(true)
+      try{
+        const result=await broadcastPage(pageOptions,0)
+        if(seq===generation.current){setStations(result.items);setOffset(result.next)}
+      }catch{
+        const fallback=await fetchStations(pageOptions)
+        if(seq===generation.current){setStations(fallback);setOffset(0);pageError(true)}
+      }finally{if(seq===generation.current)setIsLoadingStations(false)}
+      return
+    }
     if (
       currentTab === 'favorites' ||
       currentTab === 'pro' ||
@@ -308,7 +339,7 @@ function RadioApp() {
               limit: selectedCountry ? 150 : 80,
             });
 
-      setStations(results);
+      if(seq===generation.current)setStations(results);
     } catch (err) {
       console.error('Failed to load stations:', err);
     } finally {
@@ -471,13 +502,13 @@ function RadioApp() {
   const locationName=(s:Station)=>COUNTRIES.find(c=>c.code.toUpperCase()===s.countrycode?.toUpperCase())?.name||s.country
   const [drawer,openDrawer]=useState(false)
   const [countries,openCountries]=useState(false)
-  const [dial,turn]=useState(0)
+  const [dial,turn]=useState(-1)
   const [limit,more]=useState(18)
   const [lite,setLite]=horizonLite()
-  const tune=displayedStations[dial%Math.max(1,displayedStations.length)]||currentStation
+  const tune=dial<0?currentStation:displayedStations[dial%Math.max(1,displayedStations.length)]||currentStation
   const playing=(s:Station)=>isPlaying&&s.stationuuid===currentStation?.stationuuid
   const listen=(s:Station)=>s.stationuuid===currentStation?.stationuuid?togglePlayPause():playStation(s,displayedStations)
-  const jump=(t:MainTab)=>{openDrawer(false);more(18);turn(0);setSearchQuery('');if(t==='genres')handleBackToGenresList();handleSelectTab(t);window.scrollTo(0,0)}
+  const jump=(t:MainTab)=>{openDrawer(false);more(18);turn(-1);setSearchQuery('');if(t==='genres')handleBackToGenresList();handleSelectTab(t);window.scrollTo(0,0)}
   const library: [MainTab,string][]=[['popular','Обзор'],['genres','Жанры'],['moods','Настроение'],['artists','Артисты'],['globe','Глобус'],['favorites','Избранное'],['history','История']]
   const area=currentTab==='tv'?'Телеканалы':currentTab==='webcams'?'Веб-камеры':'Радио'
   const isAir=area==='Радио'
@@ -485,7 +516,7 @@ function RadioApp() {
    <div className="earthrise" aria-hidden="true" style={{backgroundImage:"url('./orbit.png')"}}/>
    <div className="hz-shell">
     <div className="hz-top">
-     <a className="hz-mark" href="https://ottprime.pages.dev/" aria-label="На главную OTTPrime"><img src="./logo.png" alt="OTTPrime"/></a>
+     <a className="hz-mark" href="https://ottprime.pages.dev/" aria-label="На главную OTTPrime"><img src="./prime.svg" alt="OTTPrime"/></a>
      <nav><a href="https://ottprime.pages.dev/?player">Плеер</a>{([['popular','Радио'],['tv','ТВ'],['webcams','Камеры']] as [MainTab,string][]).map(([id,label])=><button key={id} aria-current={(id==='popular'?isAir:currentTab===id)?'page':undefined} onClick={()=>jump(id)}>{label}</button>)}<a href="https://ottprime.pages.dev/?account">Кабинет</a></nav>
      <button className="hz-tools" onClick={()=>openDrawer(true)} aria-label="Меню и настройки"><HMenu size={21}/></button>
     </div>
@@ -512,12 +543,12 @@ function RadioApp() {
     {currentTab==='popular'&&<section className="hz-orbit">
 
      <div className="hz-feature">
-      <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'РАДИО'}　 /　{String(1+dial%Math.max(1,displayedStations.length)).padStart(2,'0')}</small>
-      <h1>{tune?.name||(isLoadingStations?'Настраиваем эфир…':'Своя волна')}</h1>
-      <p>{[tune&&locationName(tune),tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||'Радиостанции со всего мира'}</p>
+      <small><i/> {tune&&playing(tune)?'В ЭФИРЕ':'OTTPrime'}</small>
+      <h1>{tune?.name||'Радио'}</h1>
+      <p>{[tune&&locationName(tune),tune?.tags?.split(',').filter(Boolean).slice(0,2).join(' · '),tune?.bitrate?tune.bitrate+' kbps':''].filter(Boolean).join('   /   ')||(catalogCount?'В каталоге Radio Browser — '+catalogCount.toLocaleString('ru-RU')+' станций':'Радиостанции со всего мира')}</p>
       <div className="hz-actions">
-       <button className="hz-listen" disabled={!tune} onClick={()=>tune&&listen(tune)}>{tune&&playing(tune)?<HPause size={16} fill="currentColor"/>:<HPlay size={16} fill="currentColor"/>}{tune&&playing(tune)?'Пауза':'Слушать'}</button>
-       <button aria-label="Предыдущая станция" onClick={()=>turn(n=>Math.max(0,n+displayedStations.length-1))}><HPrev/></button>
+       <button className="hz-listen" disabled={!tune&&!displayedStations.length} onClick={()=>tune?listen(tune):handlePlayFirstStation()}>{tune&&playing(tune)?<HPause size={16} fill="currentColor"/>:<HPlay size={16} fill="currentColor"/>}{tune&&playing(tune)?'Пауза':'Слушать'}</button>
+       <button aria-label="Предыдущая станция" onClick={()=>turn(n=>Math.max(0,Math.max(0,n)+displayedStations.length-1))}><HPrev/></button>
        <button aria-label="Следующая станция" onClick={()=>turn(n=>n+1)}><HNext/></button>
        <button className="random" onClick={handleRandom}><HShuffle size={18}/>Мне повезёт</button>
       </div>
@@ -753,6 +784,7 @@ function RadioApp() {
                   onToggleFavorite={toggleFavorite}
                   onResetFilters={handleResetFilters}
                 />
+                {pager}
               </div>
             </div>
           )}
@@ -877,6 +909,7 @@ function RadioApp() {
                 emptySubtitle="Попробуйте изменить поисковое слово или фильтр страны"
                 onResetFilters={handleResetFilters}
               />
+                {pager}
             </div>
           )}
 

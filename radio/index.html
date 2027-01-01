@@ -63,9 +63,7 @@
   </head>
   <body class="bg-[#0e0924] text-neutral-100 font-['Manrope_Variable',sans-serif] antialiased select-none selection:bg-cyan-500/30 selection:text-white overflow-x-hidden min-h-screen">
     <!-- Сразу при открытии: тёмный экран с логотипом, пока грузится приложение (вместо пустого/белого). Убирается в main.tsx. -->
-    <div id="boot-splash" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0e0924">
-      <img src="logo.png" alt="" width="132" height="132" style="width:132px;height:132px;border-radius:30px" />
-    </div>
+    <div id="boot-splash" style="position:fixed;inset:0;background:#050a16;pointer-events:none"></div>
     <div id="root"></div>
     <div id="boot-fallback" style="position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:system-ui,sans-serif;text-align:center;padding:24px">
       <div style="font-size:18px;font-weight:700">OTTPrime Radio загружается дольше обычного</div>

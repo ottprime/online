@@ -118,3 +118,5 @@
 .hz .hz-shell{padding-bottom:210px}
 }
 @media(prefers-reduced-motion:reduce){.hz *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+.hz .hz-mark img[src$="prime.svg"]{clip-path:none;inset:0;width:100%;height:100%;object-fit:contain}.hz .hz-more{min-height:44px;padding:8px 18px;border:1px solid #93b9ec55;border-radius:12px;margin:18px auto;display:block}
