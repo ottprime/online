@@ -50,6 +50,9 @@ import { hiddenCountrySet, tvChannelAllowed } from '../utils/visibility';
 
 const CATEGORY_RU: Record<string, string> = {
   general: 'Общие',
+  sports:'Спортивные',animation:'Мультфильмы',entertainment:'Развлечения',family:'Семейные',
+  movies:'Кино',series:'Сериалы',public:'Общественные',legislative:'Парламентские',classic:'Классика',
+  comedy:'Юмор',auto:'Авто',shop:'Телемагазины',
   all: 'Все',
   news: 'Новости',
   music: 'Музыка',
@@ -315,7 +318,7 @@ export const LiveTVView: React.FC = () => {
             </div>
           ) : filtered.length === 0 ? (
             <p className="text-sm text-zinc-400">
-              {list.length ? 'По этим фильтрам каналов нет.' : 'Откройте «Официальные эфиры» или перейдите в плеер со своим плейлистом.'}
+              {list.length ? 'По этим фильтрам каналов нет.' : 'Обновите страницу или откройте свой плейлист в плеере.'}
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">

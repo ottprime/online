@@ -305,7 +305,14 @@ function looksOfficial(streamUrl, website) {
     if (website) {
       const w = new URL(website);
       const host=w.hostname.replace(/^www\./,'');
-      return host.includes('.') && (s.hostname===host || s.hostname.endsWith('.'+host));
+      if(!host.includes('.'))return false;
+      if(s.hostname===host || s.hostname.endsWith('.'+host))return true;
+      const root=regDomain(host);
+      if(root.split('.')[0].length<4||/^(?:github.io|blogspot.com|wordpress.com|wixsite.com|pages.dev|web.app|linktr.ee|weebly.com|com.br|com.ar|com.mx|org.uk|co.uk|com.tr|com.ua|com.co)$/.test(root))return false;
+      if(regDomain(s.hostname)===root)return true;
+      // Also accept broadcaster-branded hostnames at the distribution networks.
+      const label=root.split('.')[0].replace(/-/g,'');
+      return OFFICIAL_CDN.some(c=>s.hostname.endsWith('.'+c))&&s.hostname.split('.')[0].replace(/-/g,'').includes(label);
     }
   } catch {}
   return false;
@@ -343,7 +350,7 @@ async function buildTv() {
   const [channels, streams, blocklist] = await Promise.all(['channels', 'streams', 'blocklist'].map((n) => getJson(`${base}/${n}.json`, 60000)));
   const blocked = new Set(blocklist.map((b) => b.channel));
   const chMap = new Map(channels.map((c) => [c.id, c]));
-  const bestStream = new Map();
+  const bestStream = new Map(), alternatives=new Map();
   for (const s of streams) {
     const ch = chMap.get(s.channel);
     if (!ch || blocked.has(ch.id) || ch.is_nsfw || ch.closed || ch.replaced_by) continue;
@@ -353,9 +360,12 @@ async function buildTv() {
     if (!s.url?.startsWith('https://') || !/\.m3u8(\?|$)/i.test(s.url)) continue;
     if (blockedSource(s) || !tvURL(s.url)) continue;
     const host=new URL(s.url).hostname;
-    const broadcaster=ch.website&&['amagi.tv','wurl.tv','wurl.com','brightcove.net','ottera.tv','samsungtvplus.com'].some(domain=>host.endsWith('.'+domain));
+    const broadcaster=ch.website&&['amagi.tv','wurl.tv','wurl.com','brightcove.net','ottera.tv','samsungtvplus.com','brightcovecdn.com','dailymotion.com','vimeocdn.com','cdn.jwplayer.com','akamaized.net','akamaihd.net'].some(domain=>host.endsWith('.'+domain));
     if (!looksOfficial(s.url, ch.website) && !broadcaster) continue;
     const q = parseInt(s.quality || '0', 10) || 0;
+    const options=alternatives.get(ch.id)||[];
+    if(!options.some(o=>o.url===s.url))options.push({url:s.url,quality:s.quality||'',q});
+    alternatives.set(ch.id,options);
     const prev = bestStream.get(ch.id);
     if (!prev || q > prev.q) bestStream.set(ch.id, { url: s.url, quality: s.quality || '', q });
   }
@@ -383,7 +393,15 @@ async function buildTv() {
   // Бюджет времени: проверка ТВ не должна съесть всё время задачи. Что не успели проверить, остаётся как в прошлом каталоге.
   const tvDeadline = Date.now() + 25 * 60 * 1000;
   const prevTvIds = new Set((prev.tv || []).map((t) => t.id));
-  const ok = await pool(cand, 30, (c) => (Date.now() > tvDeadline ? undefined : hlsPlayableInBrowser(c.stream)));
+  const ok = await pool(cand, 30, async c=>{
+    if(Date.now()>tvDeadline)return false;
+    if(await hlsPlayableInBrowser(c.stream))return true;
+    const fallback=(alternatives.get(c.id)||[]).filter(o=>o.url!==c.stream).sort((a,b)=>b.q-a.q).slice(0,2);
+    for(const o of fallback)if(await hlsPlayableInBrowser(o.url)){
+      c.stream=o.url;c.quality=o.quality;return true;
+    }
+    return false;
+  });
   const skipped = ok.filter((v) => v === undefined).length;
   if (skipped) log(`ТВ: не успели проверить ${skipped}, оставляю их статус из прошлого каталога`);
   stats.tvSkipped = skipped;
