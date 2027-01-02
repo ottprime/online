@@ -102,37 +102,45 @@ async function audioAlive(url) {
 /** Видео-поток (HLS) жив И разрешён для показа на сайте (CORS).
  *  Один общий таймаут на заголовки И на чтение тела: раньше таймер снимался после заголовков, а `r.text()`
  *  мог ждать вечно, и один зависший сервер навсегда занимал «рабочего» (из-за этого каталог не собирался). */
-async function hlsPlayableInBrowser(url) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
-  try {
-    const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': UA, Origin: 'https://ottprime.pages.dev' } });
-    if (!r.ok) {
-      try { await r.body?.cancel(); } catch {}
-      return false;
-    }
-    const cors = r.headers.get('access-control-allow-origin');
-    if (!(cors === '*' || cors === 'https://ottprime.pages.dev')) {
-      try { await r.body?.cancel(); } catch {}
-      return false;
-    }
-    // Достаточно первых байтов: проверяем только заголовок плейлиста
-    const reader = r.body.getReader();
-    const dec = new TextDecoder();
-    let text = '';
-    while (text.length < 200) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      text += dec.decode(value, { stream: true });
-    }
-    try { await reader.cancel(); } catch {}
-    return text.startsWith('#EXTM3U');
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
+function tvURL(raw,base){
+ try{
+   const u=new URL(raw,base)
+   if(u.protocol!=='https:'||u.port||u.username||u.password||!u.hostname.includes('.')||/^[\d.]+$|(?:^|\.)(?:localhost|local|internal|youtube\.com|youtu\.be|youtube-nocookie\.com|googlevideo\.com)$/i.test(u.hostname)||blockedSource({url:u.href}))return null
+   return u.href
+ }catch{return null}
 }
+async function inspectManifest(raw,depth=0){
+ const url=tvURL(raw)
+ if(!url)return false
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000)
+ try{
+   const res=await fetch(url,{headers:{Origin:'https://ottprime.pages.dev','User-Agent':UA},signal:ctrl.signal,redirect:'error'})
+   if(!res.ok||!['*','https://ottprime.pages.dev'].includes(res.headers.get('access-control-allow-origin'))){await res.body?.cancel();return false}
+   const reader=res.body.getReader(),dec=new TextDecoder()
+   let text=''
+   try{
+    while(text.length<98304){
+     const {value,done}=await reader.read()
+     if(done)break
+     text+=dec.decode(value,{stream:true})
+     if(!text.trimStart().startsWith('#EXTM3U')&&text.length>16)return false
+     if(/\n[^#\r\n][^\n]*\n/.test(text)&&text.length>4096)break
+    }
+   }finally{await reader.cancel().catch(()=>{})}
+   if(!text.trimStart().startsWith('#EXTM3U')||/#EXT-X-(?:SESSION-)?KEY:.*(?:SAMPLE-AES|KEYFORMAT=)/i.test(text))return false
+   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'))
+   if(!lines.length)return false
+   if(text.includes('#EXTINF:'))return !!tvURL(lines[0],url)
+   if(depth||!text.includes('#EXT-X-STREAM-INF:'))return false
+   for(const line of lines.slice(0,2)){
+     const child=tvURL(line,url)
+     if(child&&await inspectManifest(child,1))return true
+   }
+   return false
+ }catch{return false}finally{clearTimeout(timer)}
+}
+async function hlsPlayableInBrowser(url){return inspectManifest(url)}
+
 
 async function linkAlive(url) {
   // «Мёртвой» считаем только страницу, которой точно нет (404/410).
@@ -310,6 +318,26 @@ const EN_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
 const COUNTRY_BY_NAME = new Map(ISO_CODES.map((c) => [EN_NAMES.of(c).toLowerCase(), c]));
 COUNTRY_BY_NAME.set('usa', 'US').set('uk', 'GB').set('united states of america', 'US').set('south korea', 'KR').set('russia', 'RU');
 
+async function freeTV(blocked){
+ const r=await fetchWithTimeout('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',{},30000)
+ if(!r.ok)throw Error('Free-TV '+r.status)
+ const out=[];let meta=''
+ for(const raw of (await r.text()).split(/\r?\n/)){
+   const line=raw.trim()
+   if(line.startsWith('#EXTINF:')){meta=line;continue}
+   if(!line||line.startsWith('#'))continue
+   const entry=meta;meta=''
+   if(!entry||/[ⒼⓎ]|adult|xxx|nsfw|18\+/i.test(entry)||!tvURL(line)||!/[.]m3u8(?:\?|$)/i.test(line))continue
+   const name=entry.split(',').pop().replace(/[Ⓢ\s]+$/gu,'').trim()
+   const key=entry.match(/tvg-id="([^"]+)"/i)?.[1]||''
+   if(!name||blocked.has(key.split('@')[0]))continue
+   const group=entry.match(/group-title="([^"]+)"/i)?.[1]||''
+   const country=COUNTRY_BY_NAME.get(group.toLowerCase())||key.match(/[.]([A-Za-z]{2})(?:@|$)/)?.[1]?.toUpperCase()||''
+   const id='ft-'+(await import('node:crypto')).createHash('sha256').update(country+'|'+name).digest('hex').slice(0,20)
+   out.push({id,name,country,categories:['general'],website:'',logo:'',stream:line,quality:'',ref:key.split('@')[0]})
+ }
+ return out
+}
 async function buildTv() {
   const base = 'https://iptv-org.github.io/api';
   const [channels, streams, blocklist] = await Promise.all(['channels', 'streams', 'blocklist'].map((n) => getJson(`${base}/${n}.json`, 60000)));
@@ -323,7 +351,10 @@ async function buildTv() {
     if (s.referrer || s.user_agent) continue; // требует подмены заголовков — не для нас
     if ((s.labels || []).some((l) => /geo|not 24/i.test(l))) continue;
     if (!s.url?.startsWith('https://') || !/\.m3u8(\?|$)/i.test(s.url)) continue;
-    if (blockedSource(s) || !looksOfficial(s.url, ch.website)) continue;
+    if (blockedSource(s) || !tvURL(s.url)) continue;
+    const host=new URL(s.url).hostname;
+    const broadcaster=ch.website&&['amagi.tv','wurl.tv','wurl.com','brightcove.net','ottera.tv','samsungtvplus.com'].some(domain=>host.endsWith('.'+domain));
+    if (!looksOfficial(s.url, ch.website) && !broadcaster) continue;
     const q = parseInt(s.quality || '0', 10) || 0;
     const prev = bestStream.get(ch.id);
     if (!prev || q > prev.q) bestStream.set(ch.id, { url: s.url, quality: s.quality || '', q });
@@ -342,6 +373,11 @@ async function buildTv() {
       quality: st.quality,
     };
   });
+  const restricted=new Set([...blocked,...channels.filter(ch=>ch.is_nsfw||ch.closed||ch.replaced_by).map(ch=>ch.id)])
+  const extra=await freeTV(restricted).catch(()=>[])
+  stats.tvFreeTv=extra.length
+  const byURL=new Set(cand.map(c=>c.stream))
+  for(const item of extra)if(!byURL.has(item.stream)){byURL.add(item.stream);cand.push(item)}
   stats.tvCandidates = cand.length;
   log(`ТВ: кандидатов ${cand.length}, проверяем…`);
   // Бюджет времени: проверка ТВ не должна съесть всё время задачи. Что не успели проверить, остаётся как в прошлом каталоге.
@@ -351,7 +387,17 @@ async function buildTv() {
   const skipped = ok.filter((v) => v === undefined).length;
   if (skipped) log(`ТВ: не успели проверить ${skipped}, оставляю их статус из прошлого каталога`);
   stats.tvSkipped = skipped;
-  const tv = cand.filter((c, i) => (ok[i] === undefined ? prevTvIds.has(c.id) : ok[i])).sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
+  const names=new Set(),urls=new Set(),ids=new Set(),tv=[]
+  for(let i=0;i<cand.length;i++){
+    if(ok[i]!==true)continue
+    const {ref,...ch}=cand[i]
+    const key=ch.country+'|'+ch.name.toLowerCase().normalize('NFKC').replace(/\b(?:hd|fhd|sd|uhd|1080p|720p)\b/g,'').replace(/[^\p{L}\p{N}]+/gu,'')
+    const id=ref||ch.id
+    if(names.has(key)||urls.has(ch.stream)||ids.has(id))continue
+    names.add(key);urls.add(ch.stream);ids.add(id);tv.push(ch)
+  }
+  tv.sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name))
+  stats.tvVerified=tv.length
   log(`ТВ: работают на сайте ${tv.length}`);
   return tv;
 }
@@ -654,7 +700,7 @@ if(process.argv.includes('--initial')){
 }
 const catalog = {
   generatedAt: new Date().toISOString(),
-  sources: ['Radio Browser (radio-browser.info)', 'laut.fm', 'iptv-org (открытая база телеканалов)', 'Radio Paradise', 'Radio France (FIP)', 'SRG SSR (Radio Swiss)', 'KEXP', 'NTS', 'Nightride FM', 'Radio Record'],
+  sources: ['Free-TV/IPTV (https://github.com/Free-TV/IPTV)', 'Radio Browser (radio-browser.info)', 'laut.fm', 'iptv-org (открытая база телеканалов)', 'Radio Paradise', 'Radio France (FIP)', 'SRG SSR (Radio Swiss)', 'KEXP', 'NTS', 'Nightride FM', 'Radio Record'],
   artists: await safe('артисты', buildArtists, prev.artists || {}),
   series: await safe('серии', buildSeries, prev.series || []),
   tv: await tvJob,

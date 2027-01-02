@@ -290,12 +290,19 @@ function RadioApp() {
     setOffset(null);pageBusy(false);pageError(false)
     if(currentTab==='popular'||currentTab==='search'){
       setIsLoadingStations(true)
+      if(currentTab==='popular'&&!searchQuery.trim()&&!selectedCountry){
+        loadCatalog().then(c=>{
+         if(seq!==generation.current)return
+         const picks=(c.exclusive||[]).flatMap(group=>group.stations.slice(0,2)).filter(st=>st.url_resolved?.startsWith('https://'))
+         if(picks.length)setStations(old=>old.length?old:picks)
+        })
+      }
       try{
         const result=await broadcastPage(pageOptions,0)
         if(seq===generation.current){setStations(result.items);setOffset(result.next)}
       }catch{
         const fallback=await fetchStations(pageOptions)
-        if(seq===generation.current){setStations(fallback);setOffset(0);pageError(true)}
+        if(seq===generation.current){setStations(old=>fallback.length?fallback:old);setOffset(0);pageError(true)}
       }finally{if(seq===generation.current)setIsLoadingStations(false)}
       return
     }
@@ -740,7 +747,7 @@ function RadioApp() {
                   stations={displayedStations}
                   currentStation={currentStation}
                   isPlaying={isPlaying}
-                  isLoading={isLoadingStations}
+                  isLoading={isLoadingStations&&!displayedStations.length}
                   isFavorite={isFavorite}
                   onPlayStation={playStation}
                   onToggleFavorite={toggleFavorite}

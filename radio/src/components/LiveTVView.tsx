@@ -5,7 +5,7 @@ import { Tv, Play, Search, AlertTriangle, Loader2, X } from 'lucide-react';
 import { loadCatalog, CatalogTvChannel } from '../services/catalogService';
 import { useAudio } from '../context/AudioPlayerContext';
 import { useOTTPrimeSettings } from '../context/OTTPrimeSettingsContext';
-import { getMyCountry } from '../services/geoService';
+
 import { hiddenCountrySet, tvChannelAllowed } from '../utils/visibility';
 
 
@@ -129,11 +129,13 @@ export const LiveTVView: React.FC = () => {
   // Остановка видео при уходе со страницы
   useEffect(() => () => hlsRef.current?.destroy?.(), []);
 
+  const activeRequest=useRef(0);
   const play = async (ch: Playable) => {
+    const version=++activeRequest.current;
     setCurrent(ch);
     setVideoState('loading');
     if (isPlaying) togglePlayPause(); // радио на паузу, чтобы не было двух звуков
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(()=>videoRef.current?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
     const video = videoRef.current;
     if (!video) return;
     hlsRef.current?.destroy?.();
@@ -143,21 +145,23 @@ export const LiveTVView: React.FC = () => {
         video.src = ch.stream; // Safari / iPhone — встроенная поддержка
       } else {
         const { default: Hls } = await import('hls.js');
+        if (version!==activeRequest.current)return;
         if (!Hls.isSupported()) throw new Error('HLS not supported');
-        const hls = new Hls({ maxBufferLength: 20 });
+        const hls = new Hls({ maxBufferLength: 20, enableWorker:false });
         hlsRef.current = hls;
         hls.on(Hls.Events.ERROR, (_e: any, data: any) => {
-          if (data?.fatal) setVideoState('error');
+          if (version===activeRequest.current && data?.fatal) setVideoState('error');
         });
         hls.loadSource(ch.stream);
         hls.attachMedia(video);
       }
       try {
         await video.play();
+        if(version!==activeRequest.current)return;
         setVideoState('playing');
       } catch (err: any) {
         // Браузер запретил автозапуск — просто ждём нажатия ▶ в самом плеере
-        setVideoState(err?.name === 'NotAllowedError' ? 'idle' : 'error');
+        if(version===activeRequest.current)setVideoState(err?.name === 'NotAllowedError' ? 'idle' : 'error');
       }
     } catch {
       setVideoState('error');
@@ -165,6 +169,7 @@ export const LiveTVView: React.FC = () => {
   };
 
   const stop = () => {
+    activeRequest.current++;
     hlsRef.current?.destroy?.();
     hlsRef.current = null;
     if (videoRef.current) {
@@ -229,7 +234,7 @@ export const LiveTVView: React.FC = () => {
           {videoState === 'error' && current && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center p-6 bg-black/85">
               <AlertTriangle className="w-8 h-8 text-amber-400" />
-              <p className="text-sm text-zinc-200">Нет сигнала. Попробуйте позже или выберите другой канал.</p>
+              <p className="text-sm text-zinc-200">Нет сигнала. Выберите другой канал или повторите попытку.</p><button className="text-amber-300 p-3" onClick={()=>play(current)}>Повторить</button>
 
 
 
@@ -376,7 +381,7 @@ export const LiveTVView: React.FC = () => {
 
       <p className="text-[11px] text-zinc-500 leading-relaxed">
         Трансляции принадлежат их правообладателям и показываются с их официальных публичных серверов. OTTPrime Radio не хранит и не
-        ретранслирует видео. Каталог: открытая база iptv-org. Заметили проблему с каналом — напишите нам в Telegram, мы уберём его.
+        ретранслирует видео. Каталог: iptv-org и Free-TV/IPTV. Заметили проблему с каналом — напишите нам в Telegram, мы уберём его.
       </p>
     </div>
   );
